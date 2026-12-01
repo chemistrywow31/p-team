@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemistry Times 轉型可行性評估報告</title>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #121827;
+    --surface-2: #1a2234;
+    --surface-3: #232d42;
+    --border: #2a3550;
+    --text: #e2e8f0;
+    --text-dim: #8892a8;
+    --text-muted: #5a6578;
+    --accent: #60a5fa;
+    --accent-dim: #3b82f6;
+    --green: #34d399;
+    --green-dim: rgba(52, 211, 153, 0.12);
+    --yellow: #fbbf24;
+    --yellow-dim: rgba(251, 191, 36, 0.12);
+    --red: #f87171;
+    --red-dim: rgba(248, 113, 113, 0.12);
+    --orange: #fb923c;
+    --orange-dim: rgba(251, 146, 60, 0.12);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167, 139, 250, 0.12);
+    --cyan: #22d3ee;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 80px 0 60px;
+    text-align: center;
+    background: linear-gradient(180deg, #0f1729 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(96,165,250,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    background: var(--yellow-dim);
+    color: var(--yellow);
+    border: 1px solid rgba(251,191,36,0.25);
+  }
+  .hero h1 {
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero .subtitle {
+    font-size: 17px;
+    color: var(--text-dim);
+    max-width: 640px;
+    margin: 0 auto 32px;
+  }
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* Verdict Banner */
+  .verdict-banner {
+    margin: 40px auto;
+    max-width: 800px;
+    padding: 32px 40px;
+    background: linear-gradient(135deg, rgba(251,191,36,0.08) 0%, rgba(251,146,60,0.06) 100%);
+    border: 1px solid rgba(251,191,36,0.2);
+    border-radius: 16px;
+    text-align: center;
+  }
+  .verdict-label { font-size: 12px; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
+  .verdict-title { font-size: 32px; font-weight: 700; color: var(--yellow); margin-bottom: 4px; }
+  .verdict-score { font-size: 48px; font-weight: 800; color: var(--yellow); margin: 8px 0; }
+  .verdict-sub { font-size: 14px; color: var(--text-dim); }
+
+  /* Score Ring */
+  .score-ring-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin: 40px 0;
+    flex-wrap: wrap;
+  }
+  .score-ring {
+    text-align: center;
+  }
+  .score-ring svg { width: 90px; height: 90px; }
+  .score-ring circle {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+  }
+  .score-ring .track { stroke: var(--surface-3); }
+  .score-ring .fill-green { stroke: var(--green); }
+  .score-ring .fill-yellow { stroke: var(--yellow); }
+  .score-ring .fill-red { stroke: var(--red); }
+  .score-ring .fill-accent { stroke: var(--accent); }
+  .score-ring .fill-purple { stroke: var(--purple); }
+  .score-ring .fill-orange { stroke: var(--orange); }
+  .score-ring-val { font-size: 20px; font-weight: 700; fill: var(--text); }
+  .score-ring-label { font-size: 12px; color: var(--text-dim); margin-top: 8px; }
+
+  /* Section */
+  section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  section:last-child { border-bottom: none; }
+  .section-num { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+  .section-title { font-size: 26px; font-weight: 700; margin-bottom: 24px; letter-spacing: -0.3px; }
+
+  /* Cards */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 24px 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent-dim); }
+  .card-icon { font-size: 28px; margin-bottom: 12px; }
+  .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .card p { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .card .num { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+  .card .num.green { color: var(--green); }
+  .card .num.yellow { color: var(--yellow); }
+  .card .num.red { color: var(--red); }
+  .card .num.accent { color: var(--accent); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 20px 0; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { background: var(--surface-2); }
+  th { padding: 12px 16px; text-align: left; font-weight: 600; color: var(--text-dim); font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
+  td { padding: 12px 16px; border-top: 1px solid var(--border); }
+  tr:hover td { background: rgba(96,165,250,0.03); }
+
+  /* Tags / Badges */
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .tag-critical { background: var(--red-dim); color: var(--red); }
+  .tag-high { background: var(--orange-dim); color: var(--orange); }
+  .tag-medium { background: var(--yellow-dim); color: var(--yellow); }
+  .tag-low { background: var(--green-dim); color: var(--green); }
+  .tag-go { background: var(--green-dim); color: var(--green); }
+  .tag-conditional { background: var(--yellow-dim); color: var(--yellow); }
+
+  /* Conditions */
+  .conditions { margin: 24px 0; }
+  .condition {
+    display: flex;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    align-items: flex-start;
+  }
+  .condition-num {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    background: var(--yellow-dim);
+    color: var(--yellow);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .condition-body h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .condition-body p { font-size: 12px; color: var(--text-dim); }
+  .condition-tag {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .hard-gate { background: var(--red-dim); color: var(--red); }
+  .soft-gate { background: var(--yellow-dim); color: var(--yellow); }
+
+  /* Timeline */
+  .timeline { margin: 32px 0; position: relative; padding-left: 32px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 11px; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+  .tl-item { margin-bottom: 32px; position: relative; }
+  .tl-dot {
+    position: absolute;
+    left: -32px; top: 2px;
+    width: 22px; height: 22px;
+    background: var(--surface-2);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+  }
+  .tl-item.active .tl-dot { background: var(--accent); }
+  .tl-header { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .tl-header span { color: var(--accent); margin-right: 8px; }
+  .tl-body { font-size: 13px; color: var(--text-dim); }
+  .tl-gate {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--surface-3);
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  /* Porter Chart */
+  .porter-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 20px 0; }
+  .porter-item {
+    text-align: center;
+    padding: 16px 8px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .porter-score { font-size: 32px; font-weight: 800; margin-bottom: 4px; }
+  .porter-label { font-size: 11px; color: var(--text-dim); line-height: 1.3; }
+
+  /* Positioning Map */
+  .pos-map {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin: 24px 0;
+    position: relative;
+    height: 400px;
+    overflow: hidden;
+  }
+  .pos-axis-x, .pos-axis-y {
+    position: absolute;
+    background: var(--border);
+  }
+  .pos-axis-x { height: 1px; width: 80%; left: 10%; top: 50%; }
+  .pos-axis-y { width: 1px; height: 80%; top: 10%; left: 50%; }
+  .pos-label {
+    position: absolute;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+  .pos-label.top { top: 6%; left: 50%; transform: translateX(-50%); }
+  .pos-label.bottom { bottom: 6%; left: 50%; transform: translateX(-50%); }
+  .pos-label.left { left: 4%; top: 50%; transform: translateY(-50%); }
+  .pos-label.right { right: 4%; top: 50%; transform: translateY(-50%); }
+  .pos-dot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .pos-dot.star {
+    background: rgba(96,165,250,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-size: 12px;
+    z-index: 2;
+  }
+
+  /* Mindset */
+  .mindset-grid { display: grid; grid-template-columns: 1fr 40px 1fr; gap: 0; margin: 24px 0; align-items: start; }
+  .mindset-col { display: flex; flex-direction: column; gap: 12px; }
+  .mindset-arrow { display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--accent); padding-top: 20px; }
+  .mindset-item {
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .mindset-item.wrong { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248,113,113,0.15); }
+  .mindset-item.right { background: var(--green-dim); color: var(--green); border: 1px solid rgba(52,211,153,0.15); }
+  .mindset-item .label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.7; margin-bottom: 4px; }
+
+  /* Risk matrix visual */
+  .risk-matrix {
+    display: grid;
+    grid-template-columns: auto repeat(5, 1fr);
+    gap: 2px;
+    margin: 20px 0;
+    font-size: 11px;
+  }
+  .rm-cell {
+    padding: 8px 6px;
+    text-align: center;
+    border-radius: 4px;
+    font-weight: 600;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rm-header { background: transparent; color: var(--text-muted); font-size: 10px; }
+  .rm-axis { background: transparent; color: var(--text-muted); font-size: 10px; writing-mode: horizontal-tb; }
+  .rm-green { background: rgba(52,211,153,0.08); color: var(--green); }
+  .rm-yellow { background: rgba(251,191,36,0.08); color: var(--yellow); }
+  .rm-orange { background: rgba(251,146,60,0.1); color: var(--orange); }
+  .rm-red { background: rgba(248,113,113,0.12); color: var(--red); font-weight: 700; }
+
+  /* UX Bars */
+  .ux-bar-list { margin: 20px 0; }
+  .ux-bar-item { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .ux-bar-label { width: 100px; font-size: 12px; color: var(--text-dim); text-align: right; flex-shrink: 0; }
+  .ux-bar-track { flex: 1; height: 24px; background: var(--surface-3); border-radius: 6px; overflow: hidden; position: relative; }
+  .ux-bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 10px; font-size: 11px; font-weight: 700; color: var(--bg); transition: width 0.8s ease; }
+  .ux-bar-fill.high { background: linear-gradient(90deg, var(--green), #2dd4bf); }
+  .ux-bar-fill.mid { background: linear-gradient(90deg, var(--yellow), #f59e0b); }
+  .ux-bar-fill.low { background: linear-gradient(90deg, var(--orange), var(--red)); }
+  .ux-bar-score { width: 36px; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+
+  /* Channel bars */
+  .channel-list { margin: 20px 0; }
+  .channel-item { margin-bottom: 16px; }
+  .channel-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .channel-name { font-size: 13px; font-weight: 600; }
+  .channel-stat { font-size: 12px; color: var(--accent); }
+  .channel-bar { height: 6px; background: var(--surface-3); border-radius: 3px; overflow: hidden; }
+  .channel-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); }
+
+  /* Cash flow chart (CSS only) */
+  .cashflow { display: flex; align-items: flex-end; gap: 4px; height: 180px; margin: 24px 0; padding: 0 4px; }
+  .cf-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+  .cf-bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    min-height: 2px;
+    position: relative;
+    transition: height 0.5s ease;
+  }
+  .cf-bar.negative { background: rgba(248,113,113,0.3); border: 1px solid rgba(248,113,113,0.3); border-bottom: none; }
+  .cf-bar.positive { background: rgba(52,211,153,0.3); border: 1px solid rgba(52,211,153,0.3); border-bottom: none; }
+  .cf-label { font-size: 9px; color: var(--text-muted); margin-top: 6px; }
+  .cf-val { font-size: 9px; font-weight: 600; margin-bottom: 4px; }
+  .cf-val.neg { color: var(--red); }
+  .cf-val.pos { color: var(--green); }
+  .cf-zero-line { width: 100%; height: 1px; background: var(--text-muted); position: absolute; bottom: 0; left: 0; opacity: 0.3; }
+
+  /* Footer */
+  footer {
+    padding: 40px 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 28px; }
+    .hero-meta { flex-direction: column; align-items: center; gap: 8px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .porter-grid { grid-template-columns: repeat(3, 1fr); }
+    .score-ring-wrap { gap: 24px; }
+    .mindset-grid { grid-template-columns: 1fr; }
+    .mindset-arrow { transform: rotate(90deg); padding: 8px 0; }
+    .pos-map { height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="container">
+    <div class="hero-badge">Conditional GO</div>
+    <h1>Chemistry Times 轉型可行性評估</h1>
+    <p class="subtitle">AI 科技日報轉型為捐贈支持的功能型部落格 — 市場、UX、技術、財務、行銷、風險六維度完整評估</p>
+    <div class="hero-meta">
+      <span>P-Team 6 位專家分析師</span>
+      <span>30+ 外部數據來源</span>
+      <span>2026-04-03</span>
+    </div>
+  </div>
+</header>
+
+<!-- Verdict -->
+<div class="container">
+  <div class="verdict-banner">
+    <div class="verdict-label">Feasibility Verdict</div>
+    <div class="verdict-title">CONDITIONAL GO</div>
+    <div class="verdict-score">2.65<span style="font-size:24px;opacity:0.5"> / 5.00</span></div>
+    <div class="verdict-sub">附 5 項必要條件 &mdash; 戰略定位為個人品牌放大器，非營收事業</div>
+  </div>
+
+  <!-- Score Rings -->
+  <div class="score-ring-wrap">
+    <div class="score-ring">
+      <svg viewBox="0 0 100 100">
+        <circle class="track" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="0"/>
+        <circle class="fill-green" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="52.8"/>
+        <text class="score-ring-val" x="50" y="55" text-anchor="middle">4/5</text>
+      </svg>
+      <div class="score-ring-label">策略契合</div>
+    </div>
+    <div class="score-ring">
+      <svg viewBox="0 0 100 100">
+        <circle class="track" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="0"/>
+        <circle class="fill-yellow" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="105.6"/>
+        <text class="score-ring-val" x="50" y="55" text-anchor="middle">3/5</text>
+      </svg>
+      <div class="score-ring-label">技術可行性</div>
+    </div>
+    <div class="score-ring">
+      <svg viewBox="0 0 100 100">
+        <circle class="track" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="0"/>
+        <circle class="fill-red" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="158.4"/>
+        <text class="score-ring-val" x="50" y="55" text-anchor="middle">2/5</text>
+      </svg>
+      <div class="score-ring-label">客戶接受度</div>
+    </div>
+    <div class="score-ring">
+      <svg viewBox="0 0 100 100">
+        <circle class="track" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="0"/>
+        <circle class="fill-red" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="158.4"/>
+        <text class="score-ring-val" x="50" y="55" text-anchor="middle">2/5</text>
+      </svg>
+      <div class="score-ring-label">市場機會</div>
+    </div>
+    <div class="score-ring">
+      <svg viewBox="0 0 100 100">
+        <circle class="track" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="0"/>
+        <circle class="fill-yellow" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="105.6"/>
+        <text class="score-ring-val" x="50" y="55" text-anchor="middle">3/5</text>
+      </svg>
+      <div class="score-ring-label">財務表現</div>
+    </div>
+  </div>
+</div>
+
+<!-- Key Numbers -->
+<section>
+  <div class="container">
+    <div class="section-num">Overview</div>
+    <h2 class="section-title">核心數據一覽</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">&#128176;</div>
+        <h3>首年捐贈收入</h3>
+        <div class="num yellow">$500 &ndash; $9,000</div>
+        <p>USD / 年 &mdash; 純捐贈模式下的 Bottom-up 估算區間</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">&#9881;&#65039;</div>
+        <h3>月營運成本（精簡）</h3>
+        <div class="num green">$19.50</div>
+        <p>USD / 月 (~NT$624) &mdash; Claude API 佔 77%</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">&#9878;&#65039;</div>
+        <h3>損益平衡門檻</h3>
+        <div class="num accent">35 日活</div>
+        <p>精簡方案、1% 捐贈轉換率、$5 均捐</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">&#128200;</div>
+        <h3>PMF 可能性</h3>
+        <div class="num yellow">40&ndash;55%</div>
+        <p>JTBD 缺口存在但雙重需求交叉未驗證</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">&#128737;</div>
+        <h3>護城河評分</h3>
+        <div class="num red">1.4 / 5</div>
+        <p>極弱 &mdash; 無網路效應、零切換成本、技術領先短暫</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">&#128197;</div>
+        <h3>技術工期（期望值）</h3>
+        <div class="num accent">37 天</div>
+        <p>Phase 1 核心轉型 18 天 + Phase 2 英語學習 19 天</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">&#128101;</div>
+        <h3>M12 預估日活</h3>
+        <div class="num green">500&ndash;800</div>
+        <p>月訪 28,000 &mdash; 保守情境 8,000-12,000</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">&#9888;&#65039;</div>
+        <h3>Critical 風險</h3>
+        <div class="num red">3 個</div>
+        <p>倦怠(25)、iframe SEO(20)、日更不可持續(20)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Conditions -->
+<section>
+  <div class="container">
+    <div class="section-num">Gate Requirements</div>
+    <h2 class="section-title">5 項必要條件</h2>
+    <p style="color:var(--text-dim);margin-bottom:24px;font-size:14px;">所有條件均須滿足方可持續推進。Hard Gate 未通過則停止；Soft Gate 為建議性閾值。</p>
+    <div class="conditions">
+      <div class="condition">
+        <div class="condition-num">1</div>
+        <div class="condition-body">
+          <h4>移除 iframe 架構 &rarr; Go template 直接渲染</h4>
+          <p>驗證：Google Search Console 顯示 > 80% 頁面在 30 天內被索引。期限：上線前。</p>
+        </div>
+        <div class="condition-tag hard-gate">Hard Gate</div>
+      </div>
+      <div class="condition">
+        <div class="condition-num">2</div>
+        <div class="condition-body">
+          <h4>降頻至每週 3 次更新（M / W / F）</h4>
+          <p>驗證：連續 4 週維持每週 3 篇且無延遲。期限：上線後 4 週。</p>
+        </div>
+        <div class="condition-tag hard-gate">Hard Gate</div>
+      </div>
+      <div class="condition">
+        <div class="condition-num">3</div>
+        <div class="condition-body">
+          <h4>建構 LLM 無關管線架構（支援替換 Claude）</h4>
+          <p>驗證：24 小時內完成 LLM 切換，品質差異 < 20%。期限：上線後 60 天。</p>
+        </div>
+        <div class="condition-tag hard-gate">Hard Gate</div>
+      </div>
+      <div class="condition">
+        <div class="condition-num">4</div>
+        <div class="condition-body">
+          <h4>90 天內驗證 300 月活讀者</h4>
+          <p>驗證：Google Analytics 連續 30 天獨立訪客 &ge; 300。未達標 &rarr; RECYCLE。</p>
+        </div>
+        <div class="condition-tag hard-gate">Hard Gate</div>
+      </div>
+      <div class="condition">
+        <div class="condition-num">5</div>
+        <div class="condition-body">
+          <h4>延遲捐贈功能至 500+ 月活讀者</h4>
+          <p>先建立關係和信任，避免零收入打擊士氣。由讀者指標觸發。</p>
+        </div>
+        <div class="condition-tag soft-gate">Soft Gate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Market -->
+<section>
+  <div class="container">
+    <div class="section-num">Part 1 &mdash; Market</div>
+    <h2 class="section-title">市場與競爭格局</h2>
+
+    <h3 style="font-size:16px;margin-bottom:16px;">Porter 五力分析</h3>
+    <div class="porter-grid">
+      <div class="porter-item">
+        <div class="porter-score" style="color:var(--orange)">4<span style="font-size:14px;opacity:0.5">/5</span></div>
+        <div class="porter-label">新進入者威脅</div>
+      </div>
+      <div class="porter-item">
+        <div class="porter-score" style="color:var(--yellow)">3<span style="font-size:14px;opacity:0.5">/5</span></div>
+        <div class="porter-label">供應商議價力</div>
+      </div>
+      <div class="porter-item">
+        <div class="porter-score" style="color:var(--red)">5<span style="font-size:14px;opacity:0.5">/5</span></div>
+        <div class="porter-label">買方議價力</div>
+      </div>
+      <div class="porter-item">
+        <div class="porter-score" style="color:var(--red)">5<span style="font-size:14px;opacity:0.5">/5</span></div>
+        <div class="porter-label">替代品威脅</div>
+      </div>
+      <div class="porter-item">
+        <div class="porter-score" style="color:var(--yellow)">3<span style="font-size:14px;opacity:0.5">/5</span></div>
+        <div class="porter-label">產業內競爭</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:32px 0 16px;">競爭定位</h3>
+    <div class="pos-map">
+      <div class="pos-axis-x"></div>
+      <div class="pos-axis-y"></div>
+      <div class="pos-label top">技術深度 (高)</div>
+      <div class="pos-label bottom">新聞廣度 (高)</div>
+      <div class="pos-label left">純中文</div>
+      <div class="pos-label right">雙語 / 英語</div>
+      <div class="pos-dot" style="left:30%;top:22%;">InfoQ CN</div>
+      <div class="pos-dot" style="left:62%;top:22%;">iThome</div>
+      <div class="pos-dot" style="left:25%;top:40%;">36Kr</div>
+      <div class="pos-dot" style="left:78%;top:35%;">Hacker News</div>
+      <div class="pos-dot" style="left:28%;top:65%;">TechOrange</div>
+      <div class="pos-dot" style="left:32%;top:78%;">數位時代</div>
+      <div class="pos-dot" style="left:72%;top:72%;">Interconnected</div>
+      <div class="pos-dot star" style="left:68%;top:58%;">&#9733; Chemistry Times</div>
+    </div>
+
+    <h3 style="font-size:16px;margin:32px 0 16px;">10x 測試結果</h3>
+    <div class="card" style="background:var(--orange-dim);border-color:rgba(251,146,60,0.2);">
+      <h3 style="color:var(--orange);">SWITCHING COST RISK</h3>
+      <p style="color:var(--text);font-size:14px;margin-top:8px;">Chemistry Times 提供 2-5x 便利性改善，非 10x。用戶可自行用 ChatGPT + 任何科技新聞源達到類似效果。需要額外鉤子（學習進度追蹤、社群歸屬感）才可能接近 10x。</p>
+    </div>
+  </div>
+</section>
+
+<!-- UX -->
+<section>
+  <div class="container">
+    <div class="section-num">Part 2 &mdash; UX &amp; Content</div>
+    <h2 class="section-title">使用者體驗 &amp; 內容策略</h2>
+
+    <h3 style="font-size:16px;margin-bottom:16px;">UX 七維度評分 &mdash; 總分 2.86/5</h3>
+    <div class="ux-bar-list">
+      <div class="ux-bar-item">
+        <div class="ux-bar-label">視覺設計</div>
+        <div class="ux-bar-track"><div class="ux-bar-fill high" style="width:80%">4/5</div></div>
+        <div class="ux-bar-score" style="color:var(--green)">4</div>
+      </div>
+      <div class="ux-bar-item">
+        <div class="ux-bar-label">情感設計</div>
+        <div class="ux-bar-track"><div class="ux-bar-fill high" style="width:80%">4/5</div></div>
+        <div class="ux-bar-score" style="color:var(--green)">4</div>
+      </div>
+      <div class="ux-bar-item">
+        <div class="ux-bar-label">可用性</div>
+        <div class="ux-bar-track"><div class="ux-bar-fill mid" style="width:60%">3/5</div></div>
+        <div class="ux-bar-score" style="color:var(--yellow)">3</div>
+      </div>
+      <div class="ux-bar-item">
+        <div class="ux-bar-label">效能感知</div>
+        <div class="ux-bar-track"><div class="ux-bar-fill mid" style="width:60%">3/5</div></div>
+        <div class="ux-bar-score" style="color:var(--yellow)">3</div>
+      </div>
+      <div class="ux-bar-item">
+        <div class="ux-bar-label">資訊架構</div>
+        <div class="ux-bar-track"><div class="ux-bar-fill low" style="width:40%">2/5</div></div>
+        <div class="ux-bar-score" style="color:var(--red)">2</div>
+      </div>
+      <div class="ux-bar-item">
+        <div class="ux-bar-label">互動設計</div>
+        <div class="ux-bar-track"><div class="ux-bar-fill low" style="width:40%">2/5</div></div>
+        <div class="ux-bar-score" style="color:var(--red)">2</div>
+      </div>
+      <div class="ux-bar-item">
+        <div class="ux-bar-label">無障礙</div>
+        <div class="ux-bar-track"><div class="ux-bar-fill low" style="width:40%">2/5</div></div>
+        <div class="ux-bar-score" style="color:var(--red)">2</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:32px 0 16px;">三層漸進式英語學習</h3>
+    <div class="card-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="card" style="border-top:3px solid var(--green);">
+        <h3>Layer 1: 被動學習</h3>
+        <p style="margin:8px 0;"><strong style="color:var(--green);">Key Terms</strong> &mdash; 每篇頂部 3-5 個詞彙 + 中文釋義，無需操作</p>
+        <p><span class="tag tag-go">M1 上線</span></p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--yellow);">
+        <h3>Layer 2: 主動學習</h3>
+        <p style="margin:8px 0;"><strong style="color:var(--yellow);">Inline Annotation</strong> &mdash; 點擊/hover tooltip 顯示釋義、音標、例句</p>
+        <p><span class="tag tag-medium">M3-4 啟用</span></p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple);">
+        <h3>Layer 3: 深度學習</h3>
+        <p style="margin:8px 0;"><strong style="color:var(--purple);">English Corner</strong> &mdash; 閱讀理解 + 表達學習 + 週末回顧</p>
+        <p><span class="tag" style="background:var(--purple-dim);color:var(--purple);">M5-6 驗證後</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Technical -->
+<section>
+  <div class="container">
+    <div class="section-num">Part 3 &mdash; Technical</div>
+    <h2 class="section-title">技術可行性</h2>
+
+    <div class="card-grid">
+      <div class="card" style="border-left:3px solid var(--green);">
+        <h3>方案 A: 漸進式改良 <span class="tag tag-go" style="margin-left:8px;">推薦</span></h3>
+        <p>保留 Go + Gin + MongoDB，消除 iframe，漸進增加功能。工期 18 天（期望值）。適合側專案、快速上線。</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--yellow);">
+        <h3>方案 B: Astro + Go API <span class="tag tag-medium" style="margin-left:8px;">M6 評估</span></h3>
+        <p>前端遷移至 Astro SSG，Go 退化為 API。工期 30-50 天。更佳 SEO 和互動能力，但學習成本和部署複雜度增加。</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:32px 0 16px;">Build vs Buy 決策</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>元件</th><th>決策</th><th>推薦方案</th><th>理由</th></tr></thead>
+        <tbody>
+          <tr><td>部落格引擎</td><td><span class="tag" style="background:var(--purple-dim);color:var(--purple);">自建</span></td><td>Go + Gin 現有堆疊</td><td>改良比遷移成本低</td></tr>
+          <tr><td>RSS Feed</td><td><span class="tag" style="background:var(--purple-dim);color:var(--purple);">自建</span></td><td>gorilla/feeds</td><td>數十行程式碼</td></tr>
+          <tr><td>捐款</td><td><span class="tag tag-go">外購</span></td><td><strong>Ko-fi</strong></td><td>0% 平台費、0.5 天整合</td></tr>
+          <tr><td>電子報</td><td><span class="tag tag-go">外購</span></td><td><strong>Buttondown</strong></td><td>API-first、不抽成</td></tr>
+          <tr><td>字彙系統</td><td><span class="tag" style="background:var(--purple-dim);color:var(--purple);">自建</span></td><td>MongoDB + SM-2</td><td>無現成方案適配</td></tr>
+          <tr><td>Analytics</td><td><span class="tag tag-go">外購</span></td><td>Plausible / Umami</td><td>隱私友善</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Financial -->
+<section>
+  <div class="container">
+    <div class="section-num">Part 4 &mdash; Financial</div>
+    <h2 class="section-title">財務模型</h2>
+
+    <h3 style="font-size:16px;margin-bottom:16px;">三情境成本結構</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>A &mdash; 精簡</th><th>B &mdash; 成長</th><th>C &mdash; 規模化</th></tr></thead>
+        <tbody>
+          <tr><td><strong>月成本 (USD)</strong></td><td style="color:var(--green);font-weight:700;">$19.50</td><td style="color:var(--yellow);font-weight:700;">$130</td><td style="color:var(--orange);font-weight:700;">$600</td></tr>
+          <tr><td><strong>年成本 (TWD)</strong></td><td>~NT$7,488</td><td>~NT$49,920</td><td>~NT$230,400</td></tr>
+          <tr><td><strong>最大成本佔比</strong></td><td>Claude API (77%)</td><td>外包+API (65%)</td><td>人力 (58%)</td></tr>
+          <tr><td><strong>損益平衡日活</strong></td><td style="color:var(--green);">35 人</td><td>~560 人</td><td>~2,800 人</td></tr>
+          <tr><td><strong>適用階段</strong></td><td>M1-M6</td><td>M6-M12</td><td>M12+</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-size:16px;margin:32px 0 16px;">24 個月累積現金流（成長方案 B）</h3>
+    <div class="cashflow">
+      <div class="cf-bar-wrap"><div class="cf-val neg">-$50</div><div class="cf-bar negative" style="height:6%"></div><div class="cf-label">M0</div></div>
+      <div class="cf-bar-wrap"><div class="cf-val neg">-$125</div><div class="cf-bar negative" style="height:15%"></div><div class="cf-label">M1</div></div>
+      <div class="cf-bar-wrap"><div class="cf-val neg">-$203</div><div class="cf-bar negative" style="height:24%"></div><div class="cf-label">M2</div></div>
+      <div class="cf-bar-wrap"><div class="cf-val neg">-$279</div><div class="cf-bar negative" style="height:33%"></div><div class="cf-label">M3</div></div>
+      <div class="cf-bar-wrap"><div class="cf-val neg">-$355</div><div class="cf-bar negative" style="height:42%"></div><div class="cf-label">M4</div></div>
+      <div class="cf-bar-wrap"><div class="cf-val neg">-$429</div><div class="cf-bar negative" style="height:51%"></div><div class="cf-label">M5</div></div>
+      <div class="cf-bar-wrap"><div class="cf-val neg">-$503</div><div class="cf-bar negative" style="height:60%"></div><div class="cf-label">M6</div></div>
+      <div class="cf-bar-wrap"><div class="cf-val neg">-$643</div><div class="cf-bar negative" style="height:77%"></div><div class="cf-label">M8</div></div>
+      <div class="cf-bar-wrap"><div class="cf-val neg">-$758</div><div class="cf-bar negative" style="height:90%"></div><div class="cf-label">M10</div></div>
+      <div class="cf-bar-wrap"><div class="cf-val neg">-$828</div><div class="cf-bar negative" style="height:99%"></div><div class="cf-label">M12</div></div>
+      <div class="cf-bar-wrap"><div class="cf-val neg">-$567</div><div class="cf-bar negative" style="height:68%"></div><div class="cf-label">M18</div></div>
+      <div class="cf-bar-wrap"><div class="cf-val pos">+$21</div><div class="cf-bar positive" style="height:4%"></div><div class="cf-label">M24</div></div>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);text-align:center;">M18 首次單月正現金流 &bull; M24 累積損益平衡 &bull; 總投入 ~$828 USD (~NT$26,500)</p>
+
+    <h3 style="font-size:16px;margin:32px 0 16px;">推薦收入結構（M6+）</h3>
+    <div class="card-grid" style="grid-template-columns:repeat(4,1fr);">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;font-weight:800;color:var(--green);">40-50%</div>
+        <h3 style="margin-top:4px;">聯盟行銷</h3>
+        <p>零邊際成本<br>科技工具佣金 20-30%</p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;font-weight:800;color:var(--accent);">20-30%</div>
+        <h3 style="margin-top:4px;">捐贈 (Ko-fi)</h3>
+        <p>象徵性支持<br>非主要收入</p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;font-weight:800;color:var(--purple);">10-20%</div>
+        <h3 style="margin-top:4px;">贊助文</h3>
+        <p>需 25K+ 月 PV<br>長期目標</p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;font-weight:800;color:var(--yellow);">&infin;</div>
+        <h3 style="margin-top:4px;">品牌衍生</h3>
+        <p>顧問、演講、職涯<br><strong>最高價值</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GTM -->
+<section>
+  <div class="container">
+    <div class="section-num">Part 5 &mdash; Go-to-Market</div>
+    <h2 class="section-title">行銷與成長策略</h2>
+
+    <div class="card" style="background:linear-gradient(135deg,rgba(96,165,250,0.08),rgba(167,139,250,0.06));border-color:rgba(96,165,250,0.2);margin-bottom:24px;text-align:center;padding:28px;">
+      <p style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;">品類定位</p>
+      <h3 style="font-size:20px;color:var(--accent);margin-bottom:8px;">科技英文沉浸閱讀</h3>
+      <p style="font-size:13px;color:var(--text-dim);max-width:560px;margin:0 auto;">不是傳統科技媒體，不是英語學習平台，而是兩者的交叉。每天 15 分鐘的閱讀習慣自動轉化為英文學習。</p>
+    </div>
+
+    <h3 style="font-size:16px;margin-bottom:16px;">五大推廣渠道（100% 有機策略）</h3>
+    <div class="channel-list">
+      <div class="channel-item">
+        <div class="channel-header">
+          <span class="channel-name">1. Threads</span>
+          <span class="channel-stat">台灣佔全球 21% 用戶 &bull; 互動率 6.25%</span>
+        </div>
+        <div class="channel-bar"><div class="channel-bar-fill" style="width:95%"></div></div>
+      </div>
+      <div class="channel-item">
+        <div class="channel-header">
+          <span class="channel-name">2. Facebook 科技社團</span>
+          <span class="channel-stat">Backend 台灣、Python Taiwan 等</span>
+        </div>
+        <div class="channel-bar"><div class="channel-bar-fill" style="width:80%"></div></div>
+      </div>
+      <div class="channel-item">
+        <div class="channel-header">
+          <span class="channel-name">3. SEO</span>
+          <span class="channel-stat">雙語 = 雙倍關鍵字 &bull; 月 150 篇 = 3.5x 流量</span>
+        </div>
+        <div class="channel-bar"><div class="channel-bar-fill" style="width:90%"></div></div>
+      </div>
+      <div class="channel-item">
+        <div class="channel-header">
+          <span class="channel-name">4. LINE 官方帳號</span>
+          <span class="channel-stat">94% 人口覆蓋 &bull; 通知型內容最佳管道</span>
+        </div>
+        <div class="channel-bar"><div class="channel-bar-fill" style="width:60%"></div></div>
+      </div>
+      <div class="channel-item">
+        <div class="channel-header">
+          <span class="channel-name">5. PTT / Dcard</span>
+          <span class="channel-stat">科技板活躍 &bull; 以知識分享者身份參與</span>
+        </div>
+        <div class="channel-bar"><div class="channel-bar-fill" style="width:40%"></div></div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:32px 0 16px;">12 個月成長預測</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>階段</th><th>月份</th><th>月訪客</th><th>主力來源</th><th>里程碑</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag" style="background:var(--surface-3);color:var(--text-dim);">基礎建設</span></td><td>M1-3</td><td>900 &rarr; 2,250</td><td>社群分享</td><td>日均 75 / Threads 500+</td></tr>
+          <tr><td><span class="tag tag-medium">成長加速</span></td><td>M4-6</td><td>3,200 &rarr; 6,500</td><td>SEO 開始貢獻</td><td>日均 200+ / 捐贈上線</td></tr>
+          <tr><td><span class="tag tag-go">SEO 複利</span></td><td>M7-9</td><td>9,200 &rarr; 15,000</td><td>SEO 為主力</td><td>SEO 佔流量 40%+</td></tr>
+          <tr><td><span class="tag" style="background:var(--purple-dim);color:var(--purple);">穩定成長</span></td><td>M10-12</td><td>19,000 &rarr; 28,000</td><td>多通路並行</td><td>日均 800+ / SEO 佔 50%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Risk -->
+<section>
+  <div class="container">
+    <div class="section-num">Part 6 &mdash; Risk</div>
+    <h2 class="section-title">風險評估</h2>
+
+    <h3 style="font-size:16px;margin-bottom:16px;">風險機率-衝擊矩陣（17 項風險）</h3>
+    <div class="risk-matrix">
+      <div class="rm-cell rm-header"></div>
+      <div class="rm-cell rm-header">衝擊 1</div>
+      <div class="rm-cell rm-header">衝擊 2</div>
+      <div class="rm-cell rm-header">衝擊 3</div>
+      <div class="rm-cell rm-header">衝擊 4</div>
+      <div class="rm-cell rm-header">衝擊 5</div>
+
+      <div class="rm-cell rm-axis">機率 5</div>
+      <div class="rm-cell rm-yellow"></div>
+      <div class="rm-cell rm-yellow"></div>
+      <div class="rm-cell rm-red">CR-1</div>
+      <div class="rm-cell rm-red">OR-1<br>TR-4</div>
+      <div class="rm-cell rm-red" style="font-size:13px;">OR-2</div>
+
+      <div class="rm-cell rm-axis">機率 4</div>
+      <div class="rm-cell rm-green"></div>
+      <div class="rm-cell rm-yellow"></div>
+      <div class="rm-cell rm-orange">FR-1<br>MR-3</div>
+      <div class="rm-cell rm-red">MR-1 MR-2<br>TR-1 TR-2<br>MR-4</div>
+      <div class="rm-cell rm-red"></div>
+
+      <div class="rm-cell rm-axis">機率 3</div>
+      <div class="rm-cell rm-green"></div>
+      <div class="rm-cell rm-yellow">FR-3</div>
+      <div class="rm-cell rm-yellow">LR-1<br>OR-3<br>FR-2</div>
+      <div class="rm-cell rm-orange">LR-2<br>CR-2<br>CR-3</div>
+      <div class="rm-cell rm-red">TR-3</div>
+
+      <div class="rm-cell rm-axis">機率 2</div>
+      <div class="rm-cell rm-green"></div>
+      <div class="rm-cell rm-green">LR-3</div>
+      <div class="rm-cell rm-yellow"></div>
+      <div class="rm-cell rm-yellow"></div>
+      <div class="rm-cell rm-orange"></div>
+
+      <div class="rm-cell rm-axis">機率 1</div>
+      <div class="rm-cell rm-green"></div>
+      <div class="rm-cell rm-green"></div>
+      <div class="rm-cell rm-green"></div>
+      <div class="rm-cell rm-yellow"></div>
+      <div class="rm-cell rm-yellow"></div>
+    </div>
+
+    <h3 style="font-size:16px;margin:32px 0 16px;">Critical & High 風險</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>風險</th><th>分數</th><th>級別</th><th>描述</th><th>緩解方案</th></tr></thead>
+        <tbody>
+          <tr><td><strong>OR-2</strong></td><td>25</td><td><span class="tag tag-critical">Critical</span></td><td>倦怠 — 全職 + 每日更新 = 雙班制</td><td>降頻 3x/週 + 2 週緩衝池 + &lt;45min/天</td></tr>
+          <tr><td><strong>TR-2</strong></td><td>20</td><td><span class="tag tag-critical">Critical</span></td><td>iframe 架構損害 SEO — Google 明確反對</td><td>上線前移除 iframe &rarr; Go template 直接渲染</td></tr>
+          <tr><td><strong>OR-1</strong></td><td>20</td><td><span class="tag tag-critical">Critical</span></td><td>每日內容產出不可持續</td><td>降頻 + 定義「最低可行更新」版本</td></tr>
+          <tr><td><strong>MR-1</strong></td><td>16</td><td><span class="tag tag-high">High</span></td><td>雙語+英語學習交叉需求可能不足</td><td>90 天 300 MAU 驗證 &rarr; RECYCLE</td></tr>
+          <tr><td><strong>TR-1</strong></td><td>16</td><td><span class="tag tag-high">High</span></td><td>AI 內容品質不穩（幻覺、事實錯誤）</td><td>自動化事實交叉驗證 + 每篇驗 3 個數據點</td></tr>
+          <tr><td><strong>TR-4</strong></td><td>16</td><td><span class="tag tag-high">High</span></td><td>單點故障 — 唯一開發者不可用 = 全停</td><td>2 週預生成緩衝池 + 最低可行更新模式</td></tr>
+          <tr><td><strong>CR-1</strong></td><td>15</td><td><span class="tag tag-high">High</span></td><td>極低進入門檻 — 任何人可複製</td><td>深耕個人品牌 + 選題判斷力（非技術）</td></tr>
+          <tr><td><strong>TR-3</strong></td><td>15</td><td><span class="tag tag-high">High</span></td><td>Claude API 依賴（漲價、限流、中斷）</td><td>60 天內建構 LLM 無關架構</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-size:16px;margin:32px 0 16px;">Pre-Mortem: 最可能的 3 個失敗原因</h3>
+    <div class="card-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="card" style="border-top:3px solid var(--red);">
+        <h3 style="color:var(--red);">#1 倦怠停更</h3>
+        <p>Q3 正職衝刺期連續兩週未更新，讀者流失，動力下降，最終完全停更。</p>
+        <p style="margin-top:8px;"><strong>預警：</strong>連續 3 天未更新（首次發生）</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--orange);">
+        <h3 style="color:var(--orange);">#2 SEO 零效果</h3>
+        <p>iframe 未解決或 Google 降權 AI 內容，6 個月僅 12 篇被索引，有機流量 &lt; 5%。</p>
+        <p style="margin-top:8px;"><strong>預警：</strong>30 天內索引頁面 &lt; 10</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--yellow);">
+        <h3 style="color:var(--yellow);">#3 AI 品質事故</h3>
+        <p>嚴重事實錯誤被社群截圖擴散，品牌信譽崩毀。</p>
+        <p style="margin-top:8px;"><strong>預警：</strong>讀者指出錯誤頻率增加</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Roadmap -->
+<section>
+  <div class="container">
+    <div class="section-num">Part 7 &mdash; Execution</div>
+    <h2 class="section-title">執行路線圖</h2>
+
+    <div class="timeline">
+      <div class="tl-item active">
+        <div class="tl-dot"></div>
+        <div class="tl-header"><span>M0-1</span> 技術轉型</div>
+        <div class="tl-body">
+          移除 iframe &rarr; Go template 直接渲染 (3-5天) &bull;
+          SEO 改善 meta/Schema.org/sitemap (2-3天) &bull;
+          RSS feed + Ko-fi Widget (1天) &bull;
+          作者頁面 E-E-A-T &bull;
+          降頻至每週 M/W/F &bull;
+          每篇加入 Key Terms
+        </div>
+        <div class="tl-gate">Gate: Google Search Console &gt; 80% 索引</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-header"><span>M1-3</span> 內容驗證 &amp; 社群啟動</div>
+        <div class="tl-body">
+          Threads 每日 3-5 則 &bull;
+          Facebook 社團每週 2-3 篇 &bull;
+          LINE 官方帳號 &bull;
+          Buttondown 電子報（每日 7:30 AM）&bull;
+          追蹤月活是否達 300
+        </div>
+        <div class="tl-gate">Gate (M3): MAU &ge; 300 &rarr; GO / &lt; 300 &rarr; RECYCLE</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-header"><span>M3-6</span> 功能迭代 &amp; 捐贈上線</div>
+        <div class="tl-body">
+          Inline Annotation Tooltip (3-5天) &bull;
+          Ko-fi 捐贈上線（MAU &gt; 500）&bull;
+          聯盟行銷連結 &bull;
+          每月 1-2 篇深度技術文章 &bull;
+          LLM 無關管線架構 &bull;
+          M6 評估 Astro 遷移
+        </div>
+        <div class="tl-gate">Gate (M6): 日均 &ge; 200 + 首筆捐贈 &rarr; GO</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-header"><span>M6-12</span> 成長優化 &amp; 深度功能</div>
+        <div class="tl-body">
+          English Corner + 閱讀理解 &bull;
+          個人詞彙庫 + 進度追蹤 &bull;
+          社群建設（Discord/Telegram）&bull;
+          數據驅動內容優化 &bull;
+          捐贈策略優化
+        </div>
+        <div class="tl-gate">Target (M12): 日均 500-800 &bull; 月收入 &gt; 營運成本</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mindset -->
+<section>
+  <div class="container">
+    <div class="section-num">Part 8 &mdash; Strategy</div>
+    <h2 class="section-title">心理框架重構</h2>
+
+    <div class="mindset-grid">
+      <div class="mindset-col">
+        <div class="mindset-item wrong"><div class="label">&#10005; 不要這樣想</div>我要建立一個營收事業</div>
+        <div class="mindset-item wrong"><div class="label">&#10005; 不要這樣想</div>需要多少日活才能靠捐贈維生</div>
+        <div class="mindset-item wrong"><div class="label">&#10005; 不要這樣想</div>每天必須更新才有競爭力</div>
+        <div class="mindset-item wrong"><div class="label">&#10005; 不要這樣想</div>AI 管線的量產力是核心優勢</div>
+        <div class="mindset-item wrong"><div class="label">&#10005; 不要這樣想</div>捐贈沒有就是失敗</div>
+      </div>
+      <div class="mindset-arrow">&rarr;</div>
+      <div class="mindset-col">
+        <div class="mindset-item right"><div class="label">&#10003; 應該這樣想</div>Chemistry Times 是我的個人品牌放大器</div>
+        <div class="mindset-item right"><div class="label">&#10003; 應該這樣想</div>$19.50/月即使零捐贈也可長期維持</div>
+        <div class="mindset-item right"><div class="label">&#10003; 應該這樣想</div>每週 3 篇高品質 &gt; 每天 1 篇趕工</div>
+        <div class="mindset-item right"><div class="label">&#10003; 應該這樣想</div>14 年經驗的選題判斷力才是護城河</div>
+        <div class="mindset-item right"><div class="label">&#10003; 應該這樣想</div>捐贈是驚喜，品牌價值是回報</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:32px;background:linear-gradient(135deg,rgba(248,113,113,0.08),rgba(251,146,60,0.06));border-color:rgba(248,113,113,0.2);text-align:center;padding:28px;">
+      <h3 style="color:var(--red);font-size:18px;margin-bottom:12px;">致命提醒</h3>
+      <p style="font-size:15px;max-width:640px;margin:0 auto;">所有分析師共識的最大風險不是市場、不是技術、不是財務——<strong style="color:var(--red)">是你的精力</strong>。<br><br>73% 軟體開發者曾經歷倦怠 &bull; 60% 開源單人維護者曾考慮放棄<br><br><strong>每週三次不是偷懶，而是唯一可持續的頻率。</strong><br>AI 管線的優勢應用於提高品質，而非提高數量。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>P-Team Multi-Perspective Product Planning &mdash; 6 Specialist Agents &bull; 30+ Web-Sourced References</p>
+    <p style="margin-top:8px;">
+      完整報告：<a href="./integrated-feasibility-report.md">integrated-feasibility-report.md</a> &bull;
+      各專家報告：market-analysis.md &bull; ux-analysis.md &bull; technical-feasibility.md &bull; financial-model.md &bull; go-to-market.md &bull; risk-assessment.md
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

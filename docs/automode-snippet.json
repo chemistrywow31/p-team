@@ -1,0 +1,9 @@
+{
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "p-team Report Authoring: Writing product feasibility reports in their three audience variants (decision-maker, investor, execution team), project specification documents, and the GO / CONDITIONAL GO / NO-GO verdict under the 'teams/p-team/' subtree is this team's product output. The running session does not load these files. This does NOT cover writing into any '.claude/' directory, any 'CLAUDE.md', the running session's own configuration, '~/.claude/', or any path outside 'teams/p-team/'.",
+      "p-team Worklog Bookkeeping: Creating and appending files under 'teams/p-team/.worklog/' is the per-evaluation references/findings/decisions evidence chain. Scoped to that directory only; it grants nothing outside it and no deletion of prior evaluation records."
+    ]
+  }
+}

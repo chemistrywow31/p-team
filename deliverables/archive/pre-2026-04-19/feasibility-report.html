@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge AI Assistant SDK - Product Feasibility Report</title>
+<style>
+  :root {
+    --navy: #1a1a2e;
+    --navy-light: #16213e;
+    --navy-dark: #0f0f23;
+    --accent-blue: #4a90d9;
+    --accent-teal: #38b2ac;
+    --go-green: #48bb78;
+    --hold-amber: #ed8936;
+    --nogo-red: #fc5c65;
+    --warning-yellow: #f6e05e;
+    --text-dark: #2d3748;
+    --text-light: #718096;
+    --text-white: #f7fafc;
+    --bg-white: #ffffff;
+    --bg-gray: #f7fafc;
+    --bg-gray-alt: #edf2f7;
+    --border: #e2e8f0;
+    --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+    --card-shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans TC', sans-serif;
+    color: var(--text-dark);
+    background: var(--bg-gray);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* Language toggle — span for HTML, tspan for SVG */
+  [data-lang="zh"] .en { display: none; }
+  [data-lang="en"] .zh { display: none; }
+
+  /* Navigation */
+  .top-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--navy-dark);
+    border-bottom: 3px solid var(--accent-blue);
+    padding: 0;
+  }
+  .top-nav .container {
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto; white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .top-nav .brand {
+    font-weight: 700; color: var(--accent-blue);
+    padding: 12px 20px 12px 0; font-size: 15px;
+    border-right: 1px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+  .top-nav a {
+    color: rgba(255,255,255,0.7); text-decoration: none;
+    padding: 14px 16px; font-size: 13px; font-weight: 500;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .top-nav a:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .lang-toggle {
+    margin-left: auto; flex-shrink: 0;
+    padding: 6px 14px; font-size: 12px; font-weight: 700;
+    color: var(--accent-blue); background: rgba(74,144,217,0.1);
+    border: 1px solid rgba(74,144,217,0.3); border-radius: 4px;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .lang-toggle:hover {
+    background: rgba(74,144,217,0.2); border-color: var(--accent-blue);
+  }
+
+  /* Cover */
+  .cover {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 50%, #1e3a5f 100%);
+    color: var(--text-white);
+    padding: 80px 0 60px;
+    text-align: center;
+  }
+  .cover h1 { font-size: 36px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
+  .cover .subtitle { font-size: 18px; color: rgba(255,255,255,0.7); margin-bottom: 32px; }
+  .cover .meta { font-size: 13px; color: rgba(255,255,255,0.5); }
+  .cover .meta span { margin: 0 12px; }
+
+  /* Verdict Banner */
+  .verdict-banner {
+    display: flex; gap: 24px; justify-content: center;
+    flex-wrap: wrap; margin-top: 40px;
+  }
+  .verdict-card {
+    background: rgba(255,255,255,0.08); border-radius: 16px;
+    padding: 28px 40px; text-align: center;
+    border: 2px solid rgba(255,255,255,0.15);
+    min-width: 280px; backdrop-filter: blur(10px);
+  }
+  .verdict-card.go { border-color: var(--go-green); }
+  .verdict-card.hold { border-color: var(--hold-amber); }
+  .verdict-card .case-label { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+  .verdict-card .product-name { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+  .verdict-badge {
+    display: inline-block; padding: 8px 24px; border-radius: 50px;
+    font-size: 16px; font-weight: 800; letter-spacing: 1px;
+  }
+  .verdict-badge.conditional-go { background: var(--go-green); color: #1a4731; }
+  .verdict-badge.hold { background: var(--hold-amber); color: #652b19; }
+  .verdict-card .score { font-size: 42px; font-weight: 800; margin-top: 12px; }
+  .verdict-card.go .score { color: var(--go-green); }
+  .verdict-card.hold .score { color: var(--hold-amber); }
+  .verdict-card .score-label { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+  /* Section */
+  section { padding: 48px 0; }
+  section:nth-child(even) { background: var(--bg-white); }
+  .section-title {
+    font-size: 28px; font-weight: 800; color: var(--navy);
+    margin-bottom: 8px; padding-bottom: 12px;
+    border-bottom: 3px solid var(--accent-blue);
+    display: inline-block;
+  }
+  .section-subtitle { color: var(--text-light); margin-bottom: 32px; font-size: 14px; }
+
+  /* Cards */
+  .card {
+    background: var(--bg-white); border-radius: 12px;
+    box-shadow: var(--card-shadow); padding: 28px;
+    margin-bottom: 24px; border: 1px solid var(--border);
+  }
+  .card h3 {
+    font-size: 18px; font-weight: 700; color: var(--navy);
+    margin-bottom: 16px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--bg-gray-alt);
+  }
+  .card h4 { font-size: 15px; font-weight: 700; color: var(--text-dark); margin: 16px 0 8px; }
+
+  /* Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+
+  /* Metric Cards */
+  .metric-box {
+    text-align: center; padding: 20px 16px;
+    background: var(--bg-gray); border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .metric-box .value {
+    font-size: 32px; font-weight: 800; color: var(--navy);
+    line-height: 1.1;
+  }
+  .metric-box .value.green { color: var(--go-green); }
+  .metric-box .value.amber { color: var(--hold-amber); }
+  .metric-box .value.red { color: var(--nogo-red); }
+  .metric-box .label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-light); margin-top: 6px;
+  }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0; }
+  th {
+    background: var(--navy); color: var(--text-white);
+    padding: 10px 14px; text-align: left; font-weight: 600; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: var(--bg-gray); }
+  tr:hover td { background: #ebf4ff; }
+
+  /* Callout */
+  .callout {
+    border-left: 4px solid var(--accent-blue);
+    background: #ebf8ff; padding: 16px 20px; border-radius: 0 8px 8px 0;
+    margin: 16px 0; font-size: 14px;
+  }
+  .callout.warning { border-color: var(--hold-amber); background: #fffaf0; }
+  .callout.danger { border-color: var(--nogo-red); background: #fff5f5; }
+  .callout.success { border-color: var(--go-green); background: #f0fff4; }
+  .callout strong { display: block; margin-bottom: 4px; }
+
+  /* Tags */
+  .tag {
+    display: inline-block; padding: 3px 10px; border-radius: 50px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+  }
+  .tag.green { background: #c6f6d5; color: #22543d; }
+  .tag.amber { background: #feebc8; color: #7b341e; }
+  .tag.red { background: #fed7d7; color: #742a2a; }
+  .tag.blue { background: #bee3f8; color: #2a4365; }
+  .tag.gray { background: #e2e8f0; color: #4a5568; }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 24px; background: var(--bg-gray-alt); border-radius: 12px;
+    overflow: hidden; margin: 6px 0; position: relative;
+  }
+  .progress-bar .fill {
+    height: 100%; border-radius: 12px;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 8px; font-size: 11px; font-weight: 700; color: #fff;
+    transition: width 0.5s;
+  }
+  .progress-bar .fill.green { background: linear-gradient(90deg, #48bb78, #38a169); }
+  .progress-bar .fill.amber { background: linear-gradient(90deg, #ed8936, #dd6b20); }
+  .progress-bar .fill.red { background: linear-gradient(90deg, #fc5c65, #e53e3e); }
+  .progress-bar .fill.blue { background: linear-gradient(90deg, #4299e1, #3182ce); }
+
+  /* SVG Charts */
+  svg text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  .chart-container { display: flex; justify-content: center; margin: 20px 0; }
+
+  /* Timeline */
+  .timeline { position: relative; padding: 20px 0; }
+  .timeline::before {
+    content: ''; position: absolute; left: 24px; top: 0; bottom: 0;
+    width: 3px; background: var(--accent-blue);
+  }
+  .timeline-item {
+    position: relative; padding-left: 60px; margin-bottom: 24px;
+  }
+  .timeline-item .dot {
+    position: absolute; left: 16px; top: 4px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--accent-blue); border: 3px solid var(--bg-white);
+    box-shadow: 0 0 0 2px var(--accent-blue);
+  }
+  .timeline-item .dot.green { background: var(--go-green); box-shadow: 0 0 0 2px var(--go-green); }
+  .timeline-item .dot.amber { background: var(--hold-amber); box-shadow: 0 0 0 2px var(--hold-amber); }
+  .timeline-item .date { font-size: 12px; color: var(--text-light); font-weight: 600; }
+  .timeline-item .content { font-size: 14px; margin-top: 2px; }
+
+  /* Risk Matrix Grid */
+  .risk-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+    max-width: 500px; margin: 16px auto;
+  }
+  .risk-cell {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; border-radius: 6px; color: #fff;
+  }
+  .risk-cell.low { background: #48bb78; }
+  .risk-cell.med { background: #ed8936; }
+  .risk-cell.high { background: #e53e3e; }
+  .risk-cell.header { background: var(--navy); font-size: 10px; }
+
+  /* Footer */
+  footer {
+    background: var(--navy-dark); color: rgba(255,255,255,0.5);
+    padding: 32px 0; text-align: center; font-size: 12px;
+  }
+  footer a { color: var(--accent-blue); text-decoration: none; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .cover h1 { font-size: 26px; }
+    .verdict-banner { flex-direction: column; align-items: center; }
+    .top-nav a { padding: 12px 10px; font-size: 12px; }
+  }
+
+  /* Print */
+  @media print {
+    .top-nav { display: none; }
+    body { font-size: 12px; background: #fff; }
+    .cover { padding: 40px 0 30px; }
+    .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    section { padding: 24px 0; }
+    .container { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="top-nav">
+  <div class="container">
+    <span class="brand">P-Team</span>
+    <a href="#executive-summary"><span class="zh">摘要</span><span class="en">Executive Summary</span></a>
+    <a href="#case-a"><span class="zh">案例 A：MedEdge</span><span class="en">Case A: MedEdge</span></a>
+    <a href="#case-b"><span class="zh">案例 B：HomeEdge</span><span class="en">Case B: HomeEdge</span></a>
+    <a href="#comparison"><span class="zh">交叉比較</span><span class="en">Cross-Case</span></a>
+    <a href="#roadmap"><span class="zh">路線圖</span><span class="en">Roadmap</span></a>
+    <a href="#risks"><span class="zh">風險</span><span class="en">Risks</span></a>
+    <a href="#next-steps"><span class="zh">下一步</span><span class="en">Next Steps</span></a>
+    <button class="lang-toggle" onclick="toggleLang()">
+      <span class="zh">EN</span><span class="en">中文</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Cover -->
+<header class="cover">
+  <div class="container">
+    <h1>Edge AI Assistant SDK</h1>
+    <div class="subtitle"><span class="zh">產品可行性報告</span><span class="en">Product Feasibility Report</span></div>
+    <div class="meta">
+      <span><span class="zh">日期：</span><span class="en">Date: </span>2026-04-05</span>
+      <span>|</span>
+      <span><span class="zh">P-Team 多維度專家分析</span><span class="en">P-Team Multi-Perspective Analysis</span></span>
+      <span>|</span>
+      <span><span class="zh">綜合 9 份專家報告</span><span class="en">9 Specialist Deliverables Synthesized</span></span>
+    </div>
+    <div class="verdict-banner">
+      <div class="verdict-card go">
+        <div class="case-label"><span class="zh">案例 A</span><span class="en">Case A</span></div>
+        <div class="product-name">MedEdge</div>
+        <div class="product-name" style="font-size:13px;font-weight:400;color:rgba(255,255,255,0.6);"><span class="zh">醫療 AI 助理 SDK</span><span class="en">Healthcare AI Assistant SDK</span></div>
+        <div><span class="verdict-badge conditional-go">CONDITIONAL GO</span></div>
+        <div class="score">3.63</div>
+        <div class="score-label"><span class="zh">加權可行性分數 / 5.0</span><span class="en">Weighted Feasibility Score / 5.0</span></div>
+      </div>
+      <div class="verdict-card hold">
+        <div class="case-label"><span class="zh">案例 B</span><span class="en">Case B</span></div>
+        <div class="product-name">HomeEdge</div>
+        <div class="product-name" style="font-size:13px;font-weight:400;color:rgba(255,255,255,0.6);"><span class="zh">智慧電視 AI 助理 SDK</span><span class="en">Smart TV AI Assistant SDK</span></div>
+        <div><span class="verdict-badge hold">HOLD</span></div>
+        <div class="score">2.30</div>
+        <div class="score-label"><span class="zh">加權可行性分數 / 5.0</span><span class="en">Weighted Feasibility Score / 5.0</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Executive Summary -->
+<section id="executive-summary">
+  <div class="container">
+    <h2 class="section-title"><span class="zh">摘要</span><span class="en">Executive Summary</span></h2>
+    <div class="section-subtitle"><span class="zh">決策者簡報</span><span class="en">Decision-Maker Briefing</span></div>
+
+    <div class="card">
+      <h3><span class="zh">核心建議：先做 MedEdge，HomeEdge 有條件跟進</span><span class="en">Core Recommendation: MedEdge First, HomeEdge Conditional</span></h3>
+      <p style="font-size:15px; line-height:1.8; margin-bottom:16px;">
+        P-Team 完成了對兩個 Edge AI 助理 SDK 產品的全面可行性評估。九位專家分別從產品定義、市場分析、UX、技術可行性、財務模型、營運計畫、Go-to-Market 策略、未來路線圖、風險評估等維度進行分析。綜合評估結果明確指向一個策略方向：<strong>100% 聚焦 MedEdge（醫療 AI 助理 SDK）至 POC 驗證階段，HomeEdge（電視 AI 助理 SDK）進入 HOLD 狀態</strong>。
+      </p>
+      <p style="font-size:15px; line-height:1.8; margin-bottom:16px;">
+        <strong>Case A: MedEdge</strong> 的加權可行性分數為 3.63/5，超過 3.5 的 GO 門檻，判定為 CONDITIONAL GO。核心優勢在於：(1) 明確的競爭空白 -- 「嵌入式邊緣 + HIPAA 合規 + OEM SDK」的交叉點目前無競爭者；(2) 強勁的市場時機 -- HIPAA 2026 安全規則將加密從 addressable 改為 mandatory，創造 18-24 個月的合規採購窗口；(3) 健康的單位經濟 -- Base case LTV:CAC 為 4.6:1，高於行業 3:1 最低標準。但三個前提條件必須在前 8 個月內驗證：OEM 付費意願（M6 前 5 家訪談）、技術 spike 通過（M3 前邊緣推論 <3 秒回應）、TFDA 非 SaMD 初步確認（M8 前預審會議）。
+      </p>
+      <p style="font-size:15px; line-height:1.8; margin-bottom:16px;">
+        <strong>Case B: HomeEdge</strong> 的加權可行性分數為 2.30/5，低於 2.5 的 GO 門檻，判定為 HOLD。核心問題是結構性的，非執行層面可解決：(1) Google TV + Gemini 的免費 AI 方案覆蓋 Tier-2/Tier-3 OEM 70-80% 的需求，付費 SDK 空間被嚴重壓縮；(2) SAM 僅 $462K/年，不足以支撐獨立商業模式（年化營運成本 $720K+）；(3) Base case LTV:CAC 為 2.1:1，低於行業 3:1 最低標準。HomeEdge 不應被完全放棄 -- 若 MedEdge 核心完成後以邊際成本 ~$420K 啟動，或 Google 反壟斷判決改變市場結構，HomeEdge 仍有戰略價值。
+      </p>
+      <p style="font-size:15px; line-height:1.8; margin-bottom:16px;">
+        <strong>資金配置建議</strong>：Seed 輪 $2.5M 100% 投入 MedEdge。Series A（$3-5M）中 70% MedEdge + 20% HomeEdge + 10% 美國擴展。每 $1 投入 MedEdge 的風險調整後回報是 HomeEdge 的 2.2 倍。兩案共用核心（邊緣推論引擎、ASR 管線、雲端路由）意味著 MedEdge 的技術投資不會浪費 -- HomeEdge 可在 Series A 階段以 40% 可複用性快速啟動。
+      </p>
+
+      <div class="callout success">
+        <strong><span class="zh">MedEdge GO 的 3 項關鍵前提</span><span class="en">3 Critical Conditions for MedEdge GO</span></strong>
+        <ol style="margin:8px 0 0 20px; font-size:14px;">
+          <li><strong>OEM 付費意願</strong>：M6 前完成 5 家 OEM 訪談，3+ 家願意 $30K+ SDK 授權（書面意向書）</li>
+          <li><strong>技術 Spike</strong>：M3 前 Qwen 0.8B 在 Genio 420 達 >5 tok/s，端到端回應 <3 秒</li>
+          <li><strong>TFDA 非 SaMD 確認</strong>：M8 前 TFDA 預審會議取得正面傾向</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Case A: MedEdge -->
+<section id="case-a" style="background: var(--bg-white);">
+  <div class="container">
+    <h2 class="section-title"><span class="zh">案例 A：MedEdge</span><span class="en">Case A: MedEdge</span></h2>
+    <div class="section-subtitle"><span class="zh">醫療 AI 助理 SDK -- CONDITIONAL GO (3.63/5)</span><span class="en">Healthcare AI Assistant SDK -- CONDITIONAL GO (3.63/5)</span></div>
+
+    <!-- Product Concept -->
+    <div class="card">
+      <h3><span class="zh">產品概念</span><span class="en">Product Concept</span></h3>
+      <p style="margin-bottom:16px;">
+        MedEdge SDK 是一套可嵌入 ARM 架構醫療裝置（kiosk、報到機、衛教螢幕）的 AI 助理開發套件。核心差異化：<strong>PHI（病患隱私資訊）完全在裝置本地處理</strong>，非 PHI 複雜查詢路由到雲端 LLM。內建 HIPAA 合規模組 + TFDA 審查支援 + 醫療場域模板。目標：讓醫療設備 OEM 和醫療院所在 <strong>6 週內</strong>部署合規 AI 助理。
+      </p>
+      <div class="grid-3">
+        <div class="metric-box">
+          <div class="value green">4/5</div>
+          <div class="label"><span class="zh">需求性</span><span class="en">Desirability</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="value amber">3/5</div>
+          <div class="label"><span class="zh">商業性</span><span class="en">Viability</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="value amber">3/5</div>
+          <div class="label"><span class="zh">可行性</span><span class="en">Feasibility</span></div>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <h4><span class="zh">產品邊界（不做什麼）</span><span class="en">What This Product Is NOT</span></h4>
+        <ul style="margin-left:20px; font-size:14px; color: var(--text-light);">
+          <li><span class="zh">不是 SaMD（醫療器材軟體）-- 不做診斷，不做臨床決策支援</span><span class="en">Not a SaMD (Software as Medical Device) -- no diagnosis, no clinical decision support</span></li>
+          <li><span class="zh">不是消費端健康 App -- 面向 OEM 與醫院 IT 部門的 B2B SDK</span><span class="en">Not a consumer health app -- B2B SDK for OEMs and hospital IT departments</span></li>
+          <li><span class="zh">不是 HIS/EMR 系統替代品 -- 是互補的 AI 互動層</span><span class="en">Not a replacement for HIS/EMR systems -- a complementary AI interaction layer</span></li>
+        </ul>
+      </div>
+      <p style="margin-top:12px; font-size:13px; color: var(--text-light);">
+        <span class="zh">資料來源：產品定義書 (deliverables/product-definition-healthcare.md)</span><span class="en">Source: Product Definition (deliverables/product-definition-healthcare.md)</span>
+      </p>
+    </div>
+
+    <!-- Market Opportunity -->
+    <div class="card">
+      <h3><span class="zh">市場機會</span><span class="en">Market Opportunity</span></h3>
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div>
+          <h4>TAM / SAM / SOM</h4>
+          <div class="chart-container">
+            <svg viewBox="0 0 400 220" width="100%" style="max-width:400px;">
+              <!-- TAM bar -->
+              <rect x="40" y="20" width="320" height="40" rx="6" fill="#e2e8f0"/>
+              <rect x="40" y="20" width="320" height="40" rx="6" fill="var(--accent-blue)" opacity="0.2"/>
+              <text x="50" y="45" fill="var(--navy)" font-size="14" font-weight="700">TAM: $231M/yr</text>
+              <text x="340" y="45" fill="var(--text-light)" font-size="11" text-anchor="end">Embedded SDK</text>
+              <!-- SAM bar -->
+              <rect x="40" y="75" width="12" height="40" rx="6" fill="var(--accent-blue)" opacity="0.5"/>
+              <text x="60" y="100" fill="var(--navy)" font-size="14" font-weight="700">SAM: $8.6M/yr</text>
+              <text x="340" y="100" fill="var(--text-light)" font-size="11" text-anchor="end">TW + US, SDK</text>
+              <!-- SOM bars -->
+              <rect x="40" y="130" width="3" height="30" rx="4" fill="var(--go-green)"/>
+              <text x="50" y="150" fill="var(--navy)" font-size="13" font-weight="600">SOM Y1: $200K</text>
+              <rect x="40" y="168" width="6" height="30" rx="4" fill="var(--go-green)"/>
+              <text x="54" y="188" fill="var(--navy)" font-size="13" font-weight="600">SOM Y3: $1.8M</text>
+              <text x="200" y="215" fill="var(--text-light)" font-size="10" text-anchor="middle">
+                <tspan class="zh">資料來源：市場分析（採用由下而上法）</tspan>
+                <tspan class="en">Source: Market Analysis (Bottom-Up method adopted)</tspan>
+              </text>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h4><span class="zh">市場驗證分數</span><span class="en">Market Validation Score</span></h4>
+          <div class="metric-box" style="margin-bottom:12px;">
+            <div class="value green">3.8 / 5</div>
+            <div class="label"><span class="zh">市場驗證分數</span><span class="en">Market Validation Score</span></div>
+          </div>
+          <table>
+            <tr><th><span class="zh">評估維度</span><span class="en">Dimension</span></th><th><span class="zh">分數</span><span class="en">Score</span></th><th><span class="zh">權重</span><span class="en">Weight</span></th></tr>
+            <tr><td><span class="zh">市場規模與成長</span><span class="en">Market Size & Growth</span></td><td>4/5</td><td>25%</td></tr>
+            <tr><td><span class="zh">競爭空白清晰度</span><span class="en">Competitive Gap Clarity</span></td><td>5/5</td><td>25%</td></tr>
+            <tr><td><span class="zh">PMF 訊號強度</span><span class="en">PMF Signal Strength</span></td><td>4/5</td><td>20%</td></tr>
+            <tr><td><span class="zh">護城河持久性</span><span class="en">Moat Sustainability</span></td><td>3/5</td><td>15%</td></tr>
+            <tr><td><span class="zh">市場時機</span><span class="en">Market Timing</span></td><td>4/5</td><td>15%</td></tr>
+          </table>
+          <p style="font-size:12px; color:var(--text-light); margin-top:8px;">
+            <span class="zh">因 OEM 付費意願未驗證，下調 -0.3。資料來源：市場分析</span><span class="en">Adjusted -0.3 due to unverified OEM willingness. Source: Market Analysis</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Competitive Positioning -->
+    <div class="card">
+      <h3><span class="zh">競爭定位</span><span class="en">Competitive Positioning</span></h3>
+      <div class="grid-2">
+        <div>
+          <h4><span class="zh">波特五力分析：11/25（產業吸引力：中高）</span><span class="en">Porter's Five Forces: 11/25 (Industry Attractiveness: Medium-High)</span></h4>
+          <table>
+            <tr><th><span class="zh">作用力</span><span class="en">Force</span></th><th><span class="zh">分數</span><span class="en">Score</span></th><th><span class="zh">威脅程度</span><span class="en">Threat Level</span></th></tr>
+            <tr><td><span class="zh">新進者威脅</span><span class="en">New Entrant Threat</span></td><td>2/5</td><td><span class="tag green"><span class="zh">低</span><span class="en">Low</span></span></td></tr>
+            <tr><td><span class="zh">供應商議價力</span><span class="en">Supplier Bargaining</span></td><td>3/5</td><td><span class="tag amber"><span class="zh">中</span><span class="en">Medium</span></span></td></tr>
+            <tr><td><span class="zh">買方議價力</span><span class="en">Buyer Bargaining</span></td><td>4/5</td><td><span class="tag red"><span class="zh">高</span><span class="en">High</span></span></td></tr>
+            <tr><td><span class="zh">替代品威脅</span><span class="en">Substitute Threat</span></td><td>3/5</td><td><span class="tag amber"><span class="zh">中</span><span class="en">Medium</span></span></td></tr>
+            <tr><td><span class="zh">同業競爭</span><span class="en">Competitive Rivalry</span></td><td>2/5</td><td><span class="tag green"><span class="zh">低</span><span class="en">Low</span></span></td></tr>
+          </table>
+        </div>
+        <div>
+          <h4><span class="zh">護城河持久性：8/15（中強）</span><span class="en">Moat Sustainability: 8/15 (Medium-Strong)</span></h4>
+          <div style="margin:8px 0;">
+            <div style="display:flex; justify-content:space-between; font-size:12px;"><span><span class="zh">法規 / 智財</span><span class="en">Regulatory / IP</span></span><span>3/3</span></div>
+            <div class="progress-bar"><div class="fill green" style="width:100%">3/3</div></div>
+          </div>
+          <div style="margin:8px 0;">
+            <div style="display:flex; justify-content:space-between; font-size:12px;"><span><span class="zh">轉換成本</span><span class="en">Switching Costs</span></span><span>2/3</span></div>
+            <div class="progress-bar"><div class="fill green" style="width:67%">2/3</div></div>
+          </div>
+          <div style="margin:8px 0;">
+            <div style="display:flex; justify-content:space-between; font-size:12px;"><span><span class="zh">技術 / 數據</span><span class="en">Technology / Data</span></span><span>2/3</span></div>
+            <div class="progress-bar"><div class="fill green" style="width:67%">2/3</div></div>
+          </div>
+          <div style="margin:8px 0;">
+            <div style="display:flex; justify-content:space-between; font-size:12px;"><span><span class="zh">品牌 / 信任</span><span class="en">Brand / Trust</span></span><span>1/3</span></div>
+            <div class="progress-bar"><div class="fill amber" style="width:33%">1/3</div></div>
+          </div>
+          <div style="margin:8px 0;">
+            <div style="display:flex; justify-content:space-between; font-size:12px;"><span><span class="zh">網路效應</span><span class="en">Network Effects</span></span><span>0/3</span></div>
+            <div class="progress-bar"><div class="fill red" style="width:5%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:16px;">
+        <strong><span class="zh">10 倍測試結果：整體提升 5-8 倍</span><span class="en">10x Test Result: 5-8x Overall Improvement</span></strong>
+        <span class="zh">PHI 完全本地處理（質的飛躍），6 週整合（對比自建 6-12 個月，快 4-8 倍），免除 AI 團隊需求（從 3-5 位工程師降為 0）。對全新醫療設備市場具有明確的 10 倍優勢。</span><span class="en">PHI fully local processing (qualitative leap), 6-week integration (vs. 6-12 months self-build, 4-8x), eliminates AI team requirement (3-5 engineers to 0). Clear 10x advantage for greenfield medical device market.</span>
+      </div>
+      <p style="font-size:12px; color:var(--text-light);"><span class="zh">資料來源：市場分析</span><span class="en">Source: Market Analysis</span></p>
+    </div>
+
+    <!-- UX Assessment -->
+    <div class="card">
+      <h3><span class="zh">使用者體驗評估</span><span class="en">UX Assessment</span></h3>
+      <div class="grid-2">
+        <div>
+          <h4><span class="zh">7 維 UX 分數：3.29/5（待加強）</span><span class="en">7-Dimension UX Score: 3.29/5 (Needs Work)</span></h4>
+          <table>
+            <tr><th><span class="zh">評估維度</span><span class="en">Dimension</span></th><th><span class="zh">分數</span><span class="en">Score</span></th></tr>
+            <tr><td><span class="zh">效率</span><span class="en">Efficiency</span></td><td><span class="tag green">4/5</span></td></tr>
+            <tr><td><span class="zh">無障礙</span><span class="en">Accessibility</span></td><td><span class="tag green">4/5</span></td></tr>
+            <tr><td><span class="zh">學習曲線</span><span class="en">Learnability</span></td><td><span class="tag amber">3/5</span></td></tr>
+            <tr><td><span class="zh">容錯性</span><span class="en">Error Tolerance</span></td><td><span class="tag amber">3/5</span></td></tr>
+            <tr><td><span class="zh">滿意度</span><span class="en">Satisfaction</span></td><td><span class="tag amber">3/5</span></td></tr>
+            <tr><td><span class="zh">信任感</span><span class="en">Trust</span></td><td><span class="tag amber">3/5</span></td></tr>
+            <tr><td><span class="zh">情境適配</span><span class="en">Context Fit</span></td><td><span class="tag amber">3/5</span></td></tr>
+          </table>
+        </div>
+        <div>
+          <h4><span class="zh">JTBD 核心待辦任務</span><span class="en">JTBD Primary Jobs</span></h4>
+          <div style="margin-bottom:8px;">
+            <strong style="font-size:13px;"><span class="zh">功能性：</span><span class="en">Functional: </span></strong>
+            <span style="font-size:13px;"><span class="zh">以最短時間完成門診報到與掛號，免排隊</span><span class="en">Complete clinic check-in and registration in minimum time without queuing</span></span>
+            <span class="tag red" style="margin-left:4px;"><span class="zh">現況：2/5</span><span class="en">Current: 2/5</span></span>
+          </div>
+          <div style="margin-bottom:8px;">
+            <strong style="font-size:13px;"><span class="zh">社會性：</span><span class="en">Social: </span></strong>
+            <span style="font-size:13px;"><span class="zh">掛號過程中維持尊嚴與隱私</span><span class="en">Maintain dignity and privacy during registration</span></span>
+            <span class="tag red" style="margin-left:4px;"><span class="zh">現況：1/5</span><span class="en">Current: 1/5</span></span>
+          </div>
+          <div style="margin-bottom:8px;">
+            <strong style="font-size:13px;"><span class="zh">情感性：</span><span class="en">Emotional: </span></strong>
+            <span style="font-size:13px;"><span class="zh">在等候過程中感到被關心且有掌控感</span><span class="en">Feel cared for and in control during the waiting process</span></span>
+            <span class="tag red" style="margin-left:4px;"><span class="zh">現況：2/5</span><span class="en">Current: 2/5</span></span>
+          </div>
+          <div class="callout warning" style="margin-top:12px;">
+            <strong><span class="zh">關鍵 UX 風險</span><span class="en">Critical UX Risk</span></strong>
+            <span class="zh">年長病患語音報到完成率可能低於 50%。MVP 必須提供觸控備援 -- 語音僅作為加速手段，不可作為唯一路徑。</span><span class="en">Elderly patient voice registration completion rate may fall below 50%. MVP must provide touch fallback -- voice as acceleration, not sole path.</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px; color:var(--text-light);"><span class="zh">資料來源：UX 分析</span><span class="en">Source: UX Analysis</span></p>
+    </div>
+
+    <!-- Technical Architecture -->
+    <div class="card">
+      <h3><span class="zh">技術架構</span><span class="en">Technical Architecture</span></h3>
+      <div class="callout success"><strong><span class="zh">推薦方案：混合式邊緣+雲端（方案 B）</span><span class="en">Recommended: Hybrid Edge+Cloud (Option B)</span></strong> <span class="zh">唯一同時滿足三項要求的架構：(a) PHI 本地處理（HIPAA 最簡路徑）、(b) 複雜查詢品質（雲端 LLM）、(c) 離線核心功能。</span><span class="en">Only architecture satisfying all three requirements: (a) PHI local processing (HIPAA simplest path), (b) complex query quality (cloud LLM), (c) offline core functionality.</span></div>
+      <div class="grid-2" style="margin-top:16px;">
+        <div>
+          <h4><span class="zh">架構概覽</span><span class="en">Architecture Overview</span></h4>
+          <div style="background:var(--navy); color:var(--text-white); padding:16px; border-radius:8px; font-family:monospace; font-size:12px; line-height:1.8;">
+            [Medical Device]<br>
+            &nbsp;&nbsp;-> [Edge Inference Engine]<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;-> PHI queries -> [Local 0.8B-1B Model]<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;-> Non-PHI -> [Cloud LLM Router]<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-> Simple: GPT-4.1 Nano<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-> Medium: DeepSeek V3.2<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-> Complex: Claude Sonnet 4.5<br>
+            &nbsp;&nbsp;-> [PHI Classifier] -- Critical safety component<br>
+            &nbsp;&nbsp;-> [HIPAA Compliance Module]<br>
+            &nbsp;&nbsp;-> [HIS Bridge] -> Hospital HIS/EMR
+          </div>
+        </div>
+        <div>
+          <h4><span class="zh">關鍵規格</span><span class="en">Key Specs</span></h4>
+          <table>
+            <tr><td><span class="zh">邊緣 LLM</span><span class="en">Edge LLM</span></td><td>Qwen 3.5 0.8B (Q4_K_M)</td></tr>
+            <tr><td><span class="zh">推論引擎</span><span class="en">Runtime</span></td><td>llama.cpp (GGUF)</td></tr>
+            <tr><td>ASR</td><td>Whisper base INT8 (60MB)</td></tr>
+            <tr><td><span class="zh">平台</span><span class="en">Platform</span></td><td>MediaTek Genio 420 (P0)</td></tr>
+            <tr><td><span class="zh">最低記憶體</span><span class="en">Min RAM</span></td><td>1 GB (<span class="zh">建議 2GB+</span><span class="en">recommended 2GB+</span>)</td></tr>
+            <tr><td><span class="zh">MVP 時程</span><span class="en">MVP Timeline</span></td><td><strong>14 <span class="zh">個月</span><span class="en">months</span></strong> (<span class="zh">預估</span><span class="en">expected</span>)</td></tr>
+            <tr><td><span class="zh">團隊規模</span><span class="en">Team Size</span></td><td><span class="zh">4-5 名工程師 + 1 名合規專員</span><span class="en">4-5 engineers + 1 compliance</span></td></tr>
+          </table>
+          <h4 style="margin-top:12px;"><span class="zh">前 3 大技術風險</span><span class="en">Top 3 Tech Risks</span></h4>
+          <div style="font-size:13px;">
+            <div><span class="tag red">15</span> <span class="zh">PHI 分類器誤判 -> HIPAA 違規</span><span class="en">PHI classifier misclassification -> HIPAA violation</span></div>
+            <div style="margin-top:4px;"><span class="tag amber">12</span> <span class="zh">0.8B 模型在 512MB 裝置效能不足</span><span class="en">0.8B model performance insufficient on 512MB devices</span></div>
+            <div style="margin-top:4px;"><span class="tag amber">12</span> <span class="zh">HIS API 封閉，整合時間超出預期</span><span class="en">HIS API closed, integration time exceeds estimate</span></div>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px; color:var(--text-light); margin-top:12px;"><span class="zh">資料來源：技術可行性評估</span><span class="en">Source: Technical Feasibility</span></p>
+    </div>
+
+    <!-- Financial Projections -->
+    <div class="card">
+      <h3><span class="zh">財務預測（3 年）</span><span class="en">Financial Projections (3-Year)</span></h3>
+      <table>
+        <tr>
+          <th><span class="zh">指標</span><span class="en">Metric</span></th>
+          <th style="text-align:right;"><span class="zh">保守</span><span class="en">Conservative</span></th>
+          <th style="text-align:right;"><span class="zh">基準</span><span class="en">Base</span></th>
+          <th style="text-align:right;"><span class="zh">樂觀</span><span class="en">Optimistic</span></th>
+        </tr>
+        <tr><td><span class="zh">第 1 年營收</span><span class="en">Y1 Revenue</span></td><td style="text-align:right;">$50.5K</td><td style="text-align:right;"><strong>$162K</strong></td><td style="text-align:right;">$351K</td></tr>
+        <tr><td><span class="zh">第 2 年營收</span><span class="en">Y2 Revenue</span></td><td style="text-align:right;">$107.7K</td><td style="text-align:right;"><strong>$349.5K</strong></td><td style="text-align:right;">$763.6K</td></tr>
+        <tr><td><span class="zh">第 3 年營收</span><span class="en">Y3 Revenue</span></td><td style="text-align:right;">$172.9K</td><td style="text-align:right;"><strong>$482.9K</strong></td><td style="text-align:right;">$1,134K</td></tr>
+        <tr><td><span class="zh">3 年累計營收</span><span class="en">3-Year Total Revenue</span></td><td style="text-align:right;">$331K</td><td style="text-align:right;"><strong>$994K</strong></td><td style="text-align:right;">$2,249K</td></tr>
+        <tr><td><span class="zh">3 年 EBITDA</span><span class="en">3-Year EBITDA</span></td><td style="text-align:right; color:var(--nogo-red);">-$4,448K</td><td style="text-align:right; color:var(--nogo-red);"><strong>-$3,096K</strong></td><td style="text-align:right; color:var(--nogo-red);">-$1,502K</td></tr>
+        <tr><td><span class="zh">毛利率</span><span class="en">Gross Margin</span></td><td style="text-align:right;">70%</td><td style="text-align:right;"><strong>75%</strong></td><td style="text-align:right;">78%</td></tr>
+      </table>
+      <div class="grid-3" style="margin-top:20px;">
+        <div class="metric-box">
+          <div class="value green">4.6:1</div>
+          <div class="label"><span class="zh">LTV:CAC（基準）</span><span class="en">LTV:CAC (Base)</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="value">$30K</div>
+          <div class="label"><span class="zh">CAC（基準）</span><span class="en">CAC (Base)</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="value">5 mo</div>
+          <div class="label"><span class="zh">CAC 回收期（基準）</span><span class="en">CAC Payback (Base)</span></div>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="metric-box">
+          <div class="value">$139K</div>
+          <div class="label"><span class="zh">LTV（基準）</span><span class="en">LTV (Base)</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="value">$2.5M</div>
+          <div class="label"><span class="zh">所需種子資金</span><span class="en">Seed Funding Needed</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="value amber">M36-42</div>
+          <div class="label"><span class="zh">年度損平（基準）</span><span class="en">Annual Break-even (Base)</span></div>
+        </div>
+      </div>
+      <p style="font-size:12px; color:var(--text-light); margin-top:12px;"><span class="zh">資料來源：財務模型</span><span class="en">Source: Financial Model</span></p>
+    </div>
+
+    <!-- GTM Strategy -->
+    <div class="card">
+      <h3><span class="zh">GTM 策略重點</span><span class="en">GTM Strategy Highlights</span></h3>
+      <div class="grid-2">
+        <div>
+          <h4><span class="zh">定位聲明</span><span class="en">Positioning Statement</span></h4>
+          <div class="callout" style="font-style:italic; font-size:14px;">
+            "For healthcare device OEMs and hospital IT departments lacking AI teams, MedEdge is the HIPAA-compliant embedded AI assistant SDK that gives kiosks AI registration, waiting, and health education capabilities in 6 weeks. Unlike cloud solutions (Hyro, Aisera), MedEdge's edge inference ensures patient privacy data never leaves the device."
+          </div>
+          <h4><span class="zh">主力通路（80% 預算）</span><span class="en">Primary Channels (80% Budget)</span></h4>
+          <table>
+            <tr><th><span class="zh">通路</span><span class="en">Channel</span></th><th><span class="zh">預估 CPL</span><span class="en">Est. CPL</span></th></tr>
+            <tr><td><span class="zh">台灣醫療展（Medical Taiwan）</span><span class="en">Medical Taiwan Trade Show</span></td><td>$840/<span class="zh">潛客</span><span class="en">lead</span></td></tr>
+            <tr><td><span class="zh">ABM 定向開發（~20 家 OEM）</span><span class="en">ABM Direct Outreach (~20 OEMs)</span></td><td>$200-500/<span class="zh">潛客</span><span class="en">lead</span></td></tr>
+            <tr><td><span class="zh">TAMI 公會 + 創辦人人脈</span><span class="en">TAMI Association + Founder Network</span></td><td>$141-200/<span class="zh">推薦</span><span class="en">referral</span></td></tr>
+            <tr><td><span class="zh">MEDICA（第二階段，美國/歐洲）</span><span class="en">MEDICA (Phase 2, US/EU)</span></td><td>$1,000+/<span class="zh">潛客</span><span class="en">lead</span></td></tr>
+          </table>
+        </div>
+        <div>
+          <h4><span class="zh">18 個月行事曆</span><span class="en">18-Month Calendar</span></h4>
+          <div class="timeline">
+            <div class="timeline-item"><div class="dot"></div><div class="date">M1-M8</div><div class="content"><span class="zh">第 0 階段：技術預熱。LinkedIn 內容、白皮書、TAMI 活動、ABM 第一波</span><span class="en">Phase 0: Technical warm-up. LinkedIn content, white paper, TAMI event, ABM wave 1</span></div></div>
+            <div class="timeline-item"><div class="dot green"></div><div class="date">M9-M18</div><div class="content"><span class="zh">第 1 階段：Beta POC。首個 POC 交付（M14）、案例研究（M16）、台灣醫療展（M18）</span><span class="en">Phase 1: Beta POC. First POC delivery (M14), case study (M16), Medical Taiwan show (M18)</span></div></div>
+            <div class="timeline-item"><div class="dot"></div><div class="date">M18-M30</div><div class="content"><span class="zh">第 2 階段：限量發售。台灣擴張 + 美國探路。MEDICA 展（M26-28）</span><span class="en">Phase 2: Limited release. Taiwan expansion + US exploration. MEDICA show (M26-28)</span></div></div>
+          </div>
+          <div style="font-size:13px; margin-top:8px;">
+            <strong><span class="zh">綜合 CAC（基準）：</span><span class="en">Blended CAC (Base): </span></strong>$30K/<span class="zh">客戶</span><span class="en">customer</span><br>
+            <strong><span class="zh">排除通路：</span><span class="en">Excluded channels: </span></strong><span class="zh">Google Ads（新品類無搜尋量）、Facebook/IG、PLG/Freemium、電話開發</span><span class="en">Google Ads (zero search volume for new category), Facebook/IG, PLG/Freemium, Cold calling</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px; color:var(--text-light);"><span class="zh">資料來源：GTM 計畫</span><span class="en">Source: Go-to-Market Plan</span></p>
+    </div>
+
+    <!-- Key Risks -->
+    <div class="card">
+      <h3><span class="zh">關鍵風險與因應（MedEdge）</span><span class="en">Key Risks & Mitigations (MedEdge)</span></h3>
+      <table>
+        <tr><th><span class="zh">風險</span><span class="en">Risk</span></th><th><span class="zh">分數</span><span class="en">Score</span></th><th><span class="zh">類型</span><span class="en">Type</span></th><th><span class="zh">因應策略</span><span class="en">Mitigation</span></th></tr>
+        <tr><td><span class="zh">AI 人才招募困難（半導體業虹吸效應）</span><span class="en">AI talent recruitment difficulty (semiconductor siphon)</span></td><td><span class="tag red">16</span></td><td><span class="zh">營運</span><span class="en">Operations</span></td><td><span class="zh">75 百分位薪資 + 股權；遠端美國工程師為後備</span><span class="en">75th percentile salary + equity; remote US engineers as backup</span></td></tr>
+        <tr><td><span class="zh">OEM 付費意願未驗證</span><span class="en">OEM willingness to pay unverified</span></td><td><span class="tag red">15</span></td><td><span class="zh">市場</span><span class="en">Market</span></td><td><span class="zh">M6 前訪談 5 家 OEM；4+ 家拒絕 $30K+ 則 KILL</span><span class="en">5 OEM interviews by M6; KILL if 4+ reject $30K+</span></td></tr>
+        <tr><td><span class="zh">PHI 分類器誤判</span><span class="en">PHI classifier misclassification</span></td><td><span class="tag red">15</span></td><td><span class="zh">技術</span><span class="en">Technical</span></td><td><span class="zh">保守策略：不確定的查詢預設為 PHI 本地處理；目標 <0.1% 漏報率</span><span class="en">Conservative strategy: uncertain queries default to PHI local; target <0.1% false negative</span></td></tr>
+        <tr><td><span class="zh">種子資金不足</span><span class="en">Seed funding insufficient</span></td><td><span class="tag red">15</span></td><td><span class="zh">財務</span><span class="en">Financial</span></td><td><span class="zh">台灣+海外 VC 共投；精實團隊；M12 準備 Bridge 輪</span><span class="en">TW+overseas VC co-invest; lean team; bridge prep at M12</span></td></tr>
+        <tr><td><span class="zh">Hyro/Aisera 推出邊緣版</span><span class="en">Hyro/Aisera launch edge version</span></td><td><span class="tag red">15</span></td><td><span class="zh">競爭</span><span class="en">Competitive</span></td><td><span class="zh">18 個月窗口：搶建客戶基礎 + HIS 深度整合</span><span class="en">18-month window: build customer base + HIS integration depth</span></td></tr>
+      </table>
+      <p style="font-size:12px; color:var(--text-light); margin-top:8px;"><span class="zh">資料來源：風險評估</span><span class="en">Source: Risk Assessment</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- Case B: HomeEdge -->
+<section id="case-b">
+  <div class="container">
+    <h2 class="section-title"><span class="zh">案例 B：HomeEdge</span><span class="en">Case B: HomeEdge</span></h2>
+    <div class="section-subtitle"><span class="zh">智慧電視 AI 助理 SDK -- HOLD (2.30/5)</span><span class="en">Smart TV AI Assistant SDK -- HOLD (2.30/5)</span></div>
+
+    <div class="callout danger">
+      <strong><span class="zh">HOLD 理由</span><span class="en">HOLD Rationale</span></strong>
+      <span class="zh">HomeEdge 面臨的是結構性（而非執行層面）風險。即便完美執行，市場結構也不支持成功：Google TV 免費替代方案覆蓋 Tier-2/Tier-3 OEM 70-80% 的需求；SAM 僅 $462K/年，無法支撐 $720K+ 的年營運成本；基準 LTV:CAC 為 2.1:1，低於行業 3:1 最低標準。HomeEdge 僅在 MedEdge 核心完成後作為邊際產品啟動時可行（增量成本 ~$420K）。</span><span class="en">HomeEdge faces structural (not execution) risks. Even with perfect execution, market structure does not support success: Google TV free alternative covers 70-80% of OEM needs; SAM $462K/yr cannot sustain $720K+ annual operating costs; base case LTV:CAC 2.1:1 is below the 3:1 industry minimum. HomeEdge is viable only as a marginal product after MedEdge core completion (~$420K incremental cost).</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="zh">產品概念</span><span class="en">Product Concept</span></h3>
+        <p style="font-size:14px; margin-bottom:12px;">
+          <span class="zh">HomeEdge SDK：面向電視/STB OEM 的 AI 助理。邊緣推論 + 雲端 LLM 路由 + 台灣在地化（健保卡、餐廳訂位、高鐵、台語 ASR）。「家庭秘書」概念 -- 不只是內容搜尋，而是家庭事務管理。</span><span class="en">HomeEdge SDK: AI assistant for TV/STB OEMs. Edge inference + cloud LLM routing + Taiwan localization (NHI, restaurant booking, THSR, Taiwanese Hokkien ASR). "Home Secretary" concept -- not just content search but household management.</span>
+        </p>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div class="metric-box"><div class="value amber">3/5</div><div class="label"><span class="zh">需求性</span><span class="en">Desirability</span></div></div>
+          <div class="metric-box"><div class="value red">2.5/5</div><div class="label"><span class="zh">商業性</span><span class="en">Viability</span></div></div>
+          <div class="metric-box"><div class="value green">4/5</div><div class="label"><span class="zh">可行性</span><span class="en">Feasibility</span></div></div>
+        </div>
+        <p style="font-size:12px; color:var(--text-light);"><span class="zh">資料來源：產品定義書（電視）</span><span class="en">Source: Product Definition (TV)</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="zh">市場現實</span><span class="en">Market Reality</span></h3>
+        <table>
+          <tr><td><span class="zh">TAM（SDK 子市場）</span><span class="en">TAM (SDK subsegment)</span></td><td><strong>$8.1M/yr</strong></td></tr>
+          <tr><td><span class="zh">SAM（台灣 + 第一階段）</span><span class="en">SAM (TW + Phase 1)</span></td><td><strong>$462K/yr</strong></td></tr>
+          <tr><td>SOM Y1</td><td>$120K</td></tr>
+          <tr><td>SOM Y3</td><td>$600K</td></tr>
+          <tr><td><span class="zh">市場驗證</span><span class="en">Market Validation</span></td><td><span class="tag amber">2.5/5</span></td></tr>
+          <tr><td><span class="zh">波特五力分數</span><span class="en">Porter's Score</span></td><td><span class="tag red">5/25</span> (<span class="zh">低吸引力</span><span class="en">Low attractiveness</span>)</td></tr>
+          <tr><td><span class="zh">護城河分數</span><span class="en">Moat Score</span></td><td><span class="tag red">3/15</span> (<span class="zh">薄弱</span><span class="en">Weak</span>)</td></tr>
+          <tr><td><span class="zh">10 倍測試</span><span class="en">10x Test</span></td><td><span class="tag amber"><span class="zh">僅 2-3 倍</span><span class="en">2-3x only</span></span> <span class="zh">轉換成本風險</span><span class="en">SWITCHING COST RISK</span></td></tr>
+        </table>
+        <p style="font-size:12px; color:var(--text-light); margin-top:8px;"><span class="zh">資料來源：市場分析</span><span class="en">Source: Market Analysis</span></p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="zh">財務警示</span><span class="en">Financial Warning</span></h3>
+        <table>
+          <tr><th><span class="zh">指標</span><span class="en">Metric</span></th><th style="text-align:right;"><span class="zh">基準</span><span class="en">Base</span></th></tr>
+          <tr><td><span class="zh">3 年營收</span><span class="en">3-Year Revenue</span></td><td style="text-align:right;">$220K</td></tr>
+          <tr><td><span class="zh">3 年 EBITDA</span><span class="en">3-Year EBITDA</span></td><td style="text-align:right; color:var(--nogo-red);">-$2,116K</td></tr>
+          <tr><td>LTV:CAC</td><td style="text-align:right; color:var(--nogo-red);">2.1:1</td></tr>
+          <tr><td><span class="zh">損平</span><span class="en">Break-even</span></td><td style="text-align:right; color:var(--nogo-red);"><span class="zh">不可能（基準情境）</span><span class="en">Never (Base)</span></td></tr>
+          <tr><td><span class="zh">客戶流失率</span><span class="en">Customer Churn</span></td><td style="text-align:right;">15-25%/<span class="zh">年</span><span class="en">yr</span></td></tr>
+        </table>
+        <div class="callout danger" style="margin-top:12px;">
+          <strong><span class="zh">結構性財務警示</span><span class="en">Structural Financial Warning</span></strong>
+          <span class="zh">第 3 年營收天花板（$800K 樂觀情境）僅勉強覆蓋最低年營運成本（$600K-$960K）。HomeEdge 作為獨立產品不具投資價值。</span><span class="en">Year 3 revenue ceiling ($800K optimistic) barely covers minimum annual operating cost ($600K-$960K). HomeEdge is not investable as standalone.</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="zh">HOLD 條件</span><span class="en">HOLD Conditions</span></h3>
+        <h4><span class="zh">每季監控：</span><span class="en">Monitor Quarterly:</span></h4>
+        <ul style="margin-left:20px; font-size:14px;">
+          <li><span class="zh">Google TV 台灣在地化（若推出台語 ASR 或台灣服務 -> </span><span class="en">Google TV Taiwan localization (if Taiwanese ASR or Taiwan services launched -> </span><span class="tag red">KILL</span>)</li>
+          <li><span class="zh">M18-M24：完成 5 家 OEM 訪談（4+ 家拒絕付費 -> </span><span class="en">M18-M24: Complete 5 OEM interviews (if 4+ refuse to pay -> </span><span class="tag red">KILL</span>)</li>
+          <li><span class="zh">M24：MedEdge 第一階段 GO 狀態（若 MedEdge KILL -> HomeEdge </span><span class="en">M24: MedEdge Phase 1 GO status (if MedEdge KILL -> HomeEdge </span><span class="tag red">KILL</span>)</li>
+        </ul>
+        <h4 style="margin-top:16px;"><span class="zh">HOLD 轉 GO 的條件：</span><span class="en">Convert HOLD -> GO if:</span></h4>
+        <ul style="margin-left:20px; font-size:14px;">
+          <li><span class="zh">3+ 家 OEM 願意付 $15K+ 並提供意向書</span><span class="en">3+ OEMs willing to pay $15K+ with LOI</span></li>
+          <li><span class="zh">Google 反壟斷判決要求 AI 功能解綁</span><span class="en">Google antitrust ruling requires AI unbundling</span></li>
+          <li><span class="zh">聯發科提供聯合行銷合作</span><span class="en">MediaTek offers co-marketing partnership</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Cross-Case Comparison -->
+<section id="comparison" style="background: var(--bg-white);">
+  <div class="container">
+    <h2 class="section-title"><span class="zh">交叉比較</span><span class="en">Cross-Case Comparison</span></h2>
+    <div class="section-subtitle"><span class="zh">全維度並排分析</span><span class="en">Side-by-Side Analysis Across All Dimensions</span></div>
+
+    <div class="card">
+      <h3><span class="zh">各維度比較表</span><span class="en">Dimension Comparison Table</span></h3>
+      <table>
+        <tr>
+          <th><span class="zh">評估維度</span><span class="en">Dimension</span></th>
+          <th style="text-align:center;">MedEdge (<span class="zh">案例 A</span><span class="en">Case A</span>)</th>
+          <th style="text-align:center;">HomeEdge (<span class="zh">案例 B</span><span class="en">Case B</span>)</th>
+          <th style="text-align:center;"><span class="zh">勝出</span><span class="en">Winner</span></th>
+        </tr>
+        <tr><td><strong><span class="zh">裁定</span><span class="en">Verdict</span></strong></td><td style="text-align:center;"><span class="tag green">CONDITIONAL GO</span></td><td style="text-align:center;"><span class="tag amber">HOLD</span></td><td style="text-align:center;">A</td></tr>
+        <tr><td><strong><span class="zh">可行性分數</span><span class="en">Feasibility Score</span></strong></td><td style="text-align:center;">3.63/5</td><td style="text-align:center;">2.30/5</td><td style="text-align:center;">A (+58%)</td></tr>
+        <tr><td><strong>SAM</strong></td><td style="text-align:center;">$8.6M/yr</td><td style="text-align:center;">$462K/yr</td><td style="text-align:center;">A (18.6x)</td></tr>
+        <tr><td><strong><span class="zh">3 年營收（基準）</span><span class="en">3-Year Revenue (Base)</span></strong></td><td style="text-align:center;">$994K</td><td style="text-align:center;">$220K</td><td style="text-align:center;">A (4.5x)</td></tr>
+        <tr><td><strong>LTV:CAC</strong></td><td style="text-align:center;">4.6:1</td><td style="text-align:center;">2.1:1</td><td style="text-align:center;">A (2.2x)</td></tr>
+        <tr><td><strong><span class="zh">毛利率</span><span class="en">Gross Margin</span></strong></td><td style="text-align:center;">75%</td><td style="text-align:center;">74%</td><td style="text-align:center;"><span class="zh">持平</span><span class="en">Tied</span></td></tr>
+        <tr><td><strong><span class="zh">CAC 回收期</span><span class="en">CAC Payback</span></strong></td><td style="text-align:center;"><span class="zh">5 個月</span><span class="en">5 months</span></td><td style="text-align:center;"><span class="zh">13 個月</span><span class="en">13 months</span></td><td style="text-align:center;">A (<span class="zh">快 2.6 倍</span><span class="en">2.6x faster</span>)</td></tr>
+        <tr><td><strong><span class="zh">損平</span><span class="en">Break-even</span></strong></td><td style="text-align:center;">M36-42</td><td style="text-align:center;"><span class="zh">不可能（基準）</span><span class="en">Never (Base)</span></td><td style="text-align:center;">A</td></tr>
+        <tr><td><strong><span class="zh">護城河分數</span><span class="en">Moat Score</span></strong></td><td style="text-align:center;">8/15 (0.53)</td><td style="text-align:center;">3/15 (0.20)</td><td style="text-align:center;">A (2.7x)</td></tr>
+        <tr><td><strong><span class="zh">市場驗證</span><span class="en">Market Validation</span></strong></td><td style="text-align:center;">3.8/5</td><td style="text-align:center;">2.5/5</td><td style="text-align:center;">A</td></tr>
+        <tr><td><strong><span class="zh">MVP 時程</span><span class="en">MVP Timeline</span></strong></td><td style="text-align:center;"><span class="zh">14 個月</span><span class="en">14 months</span></td><td style="text-align:center;"><span class="zh">10 個月*</span><span class="en">10 months*</span></td><td style="text-align:center;">B (*<span class="zh">共用核心</span><span class="en">shared core</span>)</td></tr>
+        <tr><td><strong><span class="zh">法規複雜度</span><span class="en">Regulatory Complexity</span></strong></td><td style="text-align:center;"><span class="zh">高（HIPAA+TFDA）</span><span class="en">High (HIPAA+TFDA)</span></td><td style="text-align:center;"><span class="zh">低（僅隱私）</span><span class="en">Low (privacy only)</span></td><td style="text-align:center;">B (<span class="zh">較簡單</span><span class="en">simpler</span>)</td></tr>
+        <tr><td><strong><span class="zh">紅區風險</span><span class="en">Red Zone Risks</span></strong></td><td style="text-align:center;"><span class="zh">7（多數可控）</span><span class="en">7 (mostly mitigable)</span></td><td style="text-align:center;"><span class="zh">7（多數結構性）</span><span class="en">7 (mostly structural)</span></td><td style="text-align:center;">A (<span class="zh">可控</span><span class="en">controllable</span>)</td></tr>
+        <tr><td><strong><span class="zh">風險可控性</span><span class="en">Risk Controllability</span></strong></td><td style="text-align:center;"><span class="zh">70% 可控</span><span class="en">70% controllable</span></td><td style="text-align:center;"><span class="zh">30% 可控</span><span class="en">30% controllable</span></td><td style="text-align:center;">A</td></tr>
+      </table>
+    </div>
+
+    <!-- Radar Chart -->
+    <div class="card">
+      <h3><span class="zh">五維雷達比較圖</span><span class="en">Five-Dimension Radar Comparison</span></h3>
+      <div class="chart-container">
+        <svg viewBox="0 0 500 420" width="100%" style="max-width:500px;">
+          <!-- Pentagon grid -->
+          <g transform="translate(250,200)">
+            <!-- Grid lines -->
+            <polygon points="0,-160 152,-49.4 94,129.4 -94,129.4 -152,-49.4" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+            <polygon points="0,-120 114,-37 70.5,97 -70.5,97 -114,-37" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+            <polygon points="0,-80 76,-24.7 47,64.7 -47,64.7 -76,-24.7" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+            <polygon points="0,-40 38,-12.4 23.5,32.4 -23.5,32.4 -38,-12.4" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+            <!-- Axis lines -->
+            <line x1="0" y1="0" x2="0" y2="-160" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="0" y1="0" x2="152" y2="-49.4" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="0" y1="0" x2="94" y2="129.4" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="0" y1="0" x2="-94" y2="129.4" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="0" y1="0" x2="-152" y2="-49.4" stroke="#e2e8f0" stroke-width="1"/>
+            <!-- MedEdge (A) - green -->
+            <polygon points="0,-128 121.6,-39.5 56.4,77.6 -66.4,90.8 -91.2,-29.6"
+                     fill="rgba(72,187,120,0.2)" stroke="var(--go-green)" stroke-width="2.5"/>
+            <!-- HomeEdge (B) - amber -->
+            <polygon points="0,-80 106.4,-34.6 37.6,51.8 -28.2,38.8 -76,-24.7"
+                     fill="rgba(237,137,54,0.2)" stroke="var(--hold-amber)" stroke-width="2.5"/>
+            <!-- Dots A -->
+            <circle cx="0" cy="-128" r="5" fill="var(--go-green)"/>
+            <circle cx="121.6" cy="-39.5" r="5" fill="var(--go-green)"/>
+            <circle cx="56.4" cy="77.6" r="5" fill="var(--go-green)"/>
+            <circle cx="-66.4" cy="90.8" r="5" fill="var(--go-green)"/>
+            <circle cx="-91.2" cy="-29.6" r="5" fill="var(--go-green)"/>
+            <!-- Dots B -->
+            <circle cx="0" cy="-80" r="4" fill="var(--hold-amber)"/>
+            <circle cx="106.4" cy="-34.6" r="4" fill="var(--hold-amber)"/>
+            <circle cx="37.6" cy="51.8" r="4" fill="var(--hold-amber)"/>
+            <circle cx="-28.2" cy="38.8" r="4" fill="var(--hold-amber)"/>
+            <circle cx="-76" cy="-24.7" r="4" fill="var(--hold-amber)"/>
+            <!-- Labels -->
+            <text x="0" y="-172" text-anchor="middle" font-size="12" font-weight="600" fill="var(--navy)">
+              <tspan class="zh">策略契合</tspan>
+              <tspan class="en">Strategic Fit</tspan>
+            </text>
+            <text x="170" y="-45" font-size="12" font-weight="600" fill="var(--navy)">
+              <tspan class="zh">技術</tspan>
+              <tspan class="en">Technical</tspan>
+            </text>
+            <text x="110" y="148" font-size="12" font-weight="600" fill="var(--navy)">
+              <tspan class="zh">客戶</tspan>
+              <tspan class="en">Customer</tspan>
+            </text>
+            <text x="-110" y="148" font-size="12" font-weight="600" fill="var(--navy)">
+              <tspan class="zh">市場</tspan>
+              <tspan class="en">Market</tspan>
+            </text>
+            <text x="-172" y="-45" font-size="12" font-weight="600" fill="var(--navy)">
+              <tspan class="zh">財務</tspan>
+              <tspan class="en">Financial</tspan>
+            </text>
+            <!-- Scores A -->
+            <text x="10" y="-132" font-size="10" fill="var(--go-green)" font-weight="700">4.0</text>
+            <text x="128" y="-30" font-size="10" fill="var(--go-green)" font-weight="700">4.0</text>
+            <text x="62" y="72" font-size="10" fill="var(--go-green)" font-weight="700">3.0</text>
+            <text x="-80" y="86" font-size="10" fill="var(--go-green)" font-weight="700">3.5</text>
+            <text x="-104" y="-22" font-size="10" fill="var(--go-green)" font-weight="700">3.5</text>
+          </g>
+          <!-- Legend -->
+          <rect x="160" y="390" width="14" height="14" rx="3" fill="var(--go-green)"/>
+          <text x="180" y="402" font-size="12" fill="var(--text-dark)">MedEdge (3.63)</text>
+          <rect x="280" y="390" width="14" height="14" rx="3" fill="var(--hold-amber)"/>
+          <text x="300" y="402" font-size="12" fill="var(--text-dark)">HomeEdge (2.30)</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Capital Allocation -->
+    <div class="card">
+      <h3><span class="zh">資金配置建議</span><span class="en">Capital Allocation Recommendation</span></h3>
+      <table>
+        <tr><th><span class="zh">階段</span><span class="en">Stage</span></th><th style="text-align:right;"><span class="zh">金額</span><span class="en">Amount</span></th><th>MedEdge</th><th>HomeEdge</th><th><span class="zh">里程碑</span><span class="en">Milestone</span></th></tr>
+        <tr><td><strong>Seed</strong></td><td style="text-align:right;">$2.5M</td><td><span class="tag green">100%</span></td><td><span class="tag gray">0%</span></td><td><span class="zh">MVP + 2 個 POC 客戶</span><span class="en">MVP + 2 POC customers</span></td></tr>
+        <tr><td><strong>Bridge</strong></td><td style="text-align:right;">$1-1.5M</td><td><span class="tag green">90%</span></td><td><span class="tag gray"><span class="zh">10%（規劃）</span><span class="en">10% (planning)</span></span></td><td><span class="zh">首筆付費轉換 + HomeEdge 技術評估</span><span class="en">First paid conversion + HomeEdge tech eval</span></td></tr>
+        <tr><td><strong>Series A</strong></td><td style="text-align:right;">$3-5M</td><td><span class="tag green">70%</span></td><td><span class="tag amber">20%</span></td><td><span class="zh">ARR >$500K + 進入美國 + HomeEdge MVP</span><span class="en">ARR >$500K + US entry + HomeEdge MVP</span></td></tr>
+      </table>
+      <div class="callout success" style="margin-top:12px;">
+        <strong><span class="zh">理由</span><span class="en">Rationale</span></strong><span class="zh">：每 $1 投入 MedEdge 的風險調整後回報是 HomeEdge 的 2.2 倍。MedEdge SAM 大 18.6 倍。Seed 資源分給 HomeEdge 將延遲 MedEdge MVP 3-4 個月（多燒 $360K-$480K）。HomeEdge 40% 共用核心代表 Series A 時機可接受。</span><span class="en">: Each $1 invested in MedEdge returns 2.2x the risk-adjusted return vs HomeEdge. MedEdge's SAM is 18.6x larger. Splitting seed resources to HomeEdge delays MedEdge MVP by 3-4 months (+$360K-$480K burn). HomeEdge 40% shared core means Series A timing is acceptable.</span>
+      </div>
+      <p style="font-size:12px; color:var(--text-light);"><span class="zh">資料來源：財務模型、風險評估</span><span class="en">Source: Financial Model, Risk Assessment</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- Roadmap -->
+<section id="roadmap">
+  <div class="container">
+    <h2 class="section-title"><span class="zh">路線圖</span><span class="en">Roadmap</span></h2>
+    <div class="section-subtitle"><span class="zh">MedEdge 三階段時程 + HomeEdge HOLD 監控</span><span class="en">3-Phase MedEdge Timeline with HomeEdge HOLD Monitoring</span></div>
+
+    <div class="card">
+      <h3><span class="zh">MedEdge 開發時程</span><span class="en">MedEdge Development Timeline</span></h3>
+      <!-- Timeline SVG -->
+      <div class="chart-container">
+        <svg viewBox="0 0 1100 300" width="100%" style="max-width:1100px;">
+          <!-- Main timeline bar -->
+          <rect x="50" y="80" width="1000" height="8" rx="4" fill="#e2e8f0"/>
+          <!-- Phase 1 -->
+          <rect x="50" y="80" width="400" height="8" rx="4" fill="var(--accent-blue)"/>
+          <text x="250" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="var(--navy)">
+            <tspan class="zh">第 1 階段：MVP（M1-M20）</tspan>
+            <tspan class="en">Phase 1: MVP (M1-M20)</tspan>
+          </text>
+          <!-- Phase 2 -->
+          <rect x="450" y="80" width="320" height="8" rx="4" fill="var(--go-green)"/>
+          <text x="610" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="var(--navy)">
+            <tspan class="zh">第 2 階段：成長（M21-M36）</tspan>
+            <tspan class="en">Phase 2: Growth (M21-M36)</tspan>
+          </text>
+          <!-- Phase 3 -->
+          <rect x="770" y="80" width="280" height="8" rx="4" fill="var(--accent-teal)"/>
+          <text x="910" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="var(--navy)">
+            <tspan class="zh">第 3 階段：規模化（M37+）</tspan>
+            <tspan class="en">Phase 3: Scale (M37+)</tspan>
+          </text>
+
+          <!-- Milestone dots and labels -->
+          <circle cx="50" cy="84" r="8" fill="var(--accent-blue)"/>
+          <text x="50" y="115" text-anchor="middle" font-size="10" fill="var(--text-light)">Seed</text>
+          <text x="50" y="128" text-anchor="middle" font-size="9" fill="var(--text-light)">2026 Q3</text>
+
+          <circle cx="110" cy="84" r="6" fill="var(--accent-blue)"/>
+          <text x="110" y="115" text-anchor="middle" font-size="9" fill="var(--text-dark)">M3</text>
+          <text x="110" y="128" text-anchor="middle" font-size="8" fill="var(--text-light)">Edge Demo</text>
+
+          <circle cx="200" cy="84" r="6" fill="var(--accent-blue)"/>
+          <text x="200" y="115" text-anchor="middle" font-size="9" fill="var(--text-dark)">M6</text>
+          <text x="200" y="128" text-anchor="middle" font-size="8" fill="var(--text-light)">Hybrid Proto</text>
+
+          <circle cx="260" cy="84" r="6" fill="var(--accent-blue)"/>
+          <text x="260" y="115" text-anchor="middle" font-size="9" fill="var(--text-dark)">M9</text>
+          <text x="260" y="128" text-anchor="middle" font-size="8" fill="var(--text-light)">HIPAA Pass</text>
+
+          <circle cx="330" cy="84" r="8" fill="var(--go-green)"/>
+          <text x="330" y="115" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-dark)">M14</text>
+          <text x="330" y="128" text-anchor="middle" font-size="8" fill="var(--text-light)">SDK Beta</text>
+
+          <circle cx="400" cy="84" r="8" fill="var(--go-green)"/>
+          <text x="400" y="115" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-dark)">M18</text>
+          <text x="400" y="128" text-anchor="middle" font-size="8" fill="var(--text-light)">
+            <tspan class="zh">首筆付費</tspan>
+            <tspan class="en">First Paid</tspan>
+          </text>
+          <text x="400" y="141" text-anchor="middle" font-size="8" fill="var(--text-light)">+ Med Taiwan</text>
+
+          <circle cx="530" cy="84" r="6" fill="var(--go-green)"/>
+          <text x="530" y="115" text-anchor="middle" font-size="9" fill="var(--text-dark)">M24</text>
+          <text x="530" y="128" text-anchor="middle" font-size="8" fill="var(--text-light)">
+            <tspan class="zh">5 家台灣客戶</tspan>
+            <tspan class="en">5 TW Clients</tspan>
+          </text>
+
+          <circle cx="660" cy="84" r="6" fill="var(--go-green)"/>
+          <text x="660" y="115" text-anchor="middle" font-size="9" fill="var(--text-dark)">M30</text>
+          <text x="660" y="128" text-anchor="middle" font-size="8" fill="var(--text-light)">
+            <tspan class="zh">美國首個 POC</tspan>
+            <tspan class="en">US 1st POC</tspan>
+          </text>
+
+          <circle cx="770" cy="84" r="8" fill="var(--accent-teal)"/>
+          <text x="770" y="115" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-dark)">M36</text>
+          <text x="770" y="128" text-anchor="middle" font-size="8" fill="var(--text-light)">
+            <tspan class="zh">8-12 家客戶</tspan>
+            <tspan class="en">8-12 Clients</tspan>
+          </text>
+          <text x="770" y="141" text-anchor="middle" font-size="8" fill="var(--text-light)">ARR $400K+</text>
+
+          <!-- HomeEdge bar (below) -->
+          <rect x="400" y="180" width="200" height="6" rx="3" fill="var(--hold-amber)" opacity="0.4"/>
+          <text x="500" y="175" text-anchor="middle" font-size="10" fill="var(--hold-amber)" font-weight="600">
+            <tspan class="zh">HomeEdge HOLD（監控中）</tspan>
+            <tspan class="en">HomeEdge HOLD (Monitor)</tspan>
+          </text>
+          <rect x="600" y="180" width="120" height="6" rx="3" fill="var(--hold-amber)"/>
+          <text x="660" y="205" text-anchor="middle" font-size="9" fill="var(--text-light)">
+            <tspan class="zh">GO/KILL 決策</tspan>
+            <tspan class="en">GO/KILL Decision</tspan>
+          </text>
+          <text x="660" y="218" text-anchor="middle" font-size="9" fill="var(--text-light)">(M24-M30)</text>
+
+          <!-- Go/No-Go gates -->
+          <line x1="450" y1="50" x2="450" y2="95" stroke="var(--nogo-red)" stroke-width="2" stroke-dasharray="4"/>
+          <text x="450" y="45" text-anchor="middle" font-size="9" font-weight="700" fill="var(--nogo-red)">
+            <tspan class="zh">關卡 1</tspan>
+            <tspan class="en">GATE 1</tspan>
+          </text>
+          <line x1="770" y1="50" x2="770" y2="95" stroke="var(--nogo-red)" stroke-width="2" stroke-dasharray="4"/>
+          <text x="770" y="45" text-anchor="middle" font-size="9" font-weight="700" fill="var(--nogo-red)">
+            <tspan class="zh">關卡 2</tspan>
+            <tspan class="en">GATE 2</tspan>
+          </text>
+
+          <!-- Funding markers -->
+          <rect x="50" y="240" width="90" height="22" rx="4" fill="var(--accent-blue)" opacity="0.8"/>
+          <text x="95" y="255" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">Seed $2.5M</text>
+          <rect x="500" y="240" width="110" height="22" rx="4" fill="var(--go-green)" opacity="0.8"/>
+          <text x="555" y="255" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">Series A $3-5M</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">第一階段 GO/KILL 準則</span><span class="en">Phase 1 Go/No-Go Criteria</span></h3>
+      <div class="grid-2">
+        <div>
+          <h4 style="color:var(--go-green);"><span class="zh">GO 條件（全部必須滿足）</span><span class="en">GO Conditions (all required)</span></h4>
+          <ul style="margin-left:20px; font-size:14px;">
+            <li><span class="zh">>= 2 個 POC 轉付費，SDK 總營收 >= $80K</span><span class="en">>= 2 POC-to-paid conversions, total SDK revenue >= $80K</span></li>
+            <li><span class="zh">PHI 分類器漏報率 < 0.5%</span><span class="en">PHI classifier false negative < 0.5%</span></li>
+            <li><span class="zh">病患自助服務完成率 >= 60%</span><span class="en">Patient self-service completion rate >= 60%</span></li>
+            <li><span class="zh">Seed 資金餘額 >= 6 個月</span><span class="en">Seed runway >= 6 months remaining</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color:var(--nogo-red);"><span class="zh">KILL 條件</span><span class="en">KILL Conditions</span></h4>
+          <ul style="margin-left:20px; font-size:14px;">
+            <li><span class="zh">M18 前零份 POC 意向書</span><span class="en">Zero POC intent letters by M18</span></li>
+            <li><span class="zh">M14 前 PHI 分類器漏報率無法達 <1%</span><span class="en">PHI classifier cannot reach <1% false negative by M14</span></li>
+            <li><span class="zh">TFDA 將掛號/排程功能判定為 SaMD</span><span class="en">TFDA rules registration/scheduling as SaMD</span></li>
+          </ul>
+        </div>
+      </div>
+      <p style="font-size:12px; color:var(--text-light); margin-top:8px;"><span class="zh">資料來源：未來路線圖</span><span class="en">Source: Future Roadmap</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- Risks -->
+<section id="risks" style="background: var(--bg-white);">
+  <div class="container">
+    <h2 class="section-title"><span class="zh">風險矩陣</span><span class="en">Risk Matrix</span></h2>
+    <div class="section-subtitle"><span class="zh">各案例依機率-影響評分排列之主要風險</span><span class="en">Top Risks by Case with Probability-Impact Scoring</span></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="zh">案例 A：MedEdge -- 前 5 大風險</span><span class="en">Case A: MedEdge -- Top 5 Risks</span></h3>
+        <table>
+          <tr><th>#</th><th><span class="zh">風險</span><span class="en">Risk</span></th><th><span class="zh">機率</span><span class="en">P</span></th><th><span class="zh">影響</span><span class="en">I</span></th><th><span class="zh">分數</span><span class="en">Score</span></th></tr>
+          <tr><td>O-A1</td><td><span class="zh">AI 人才招募困難</span><span class="en">AI talent recruitment difficulty</span></td><td>4</td><td>4</td><td><span class="tag red">16</span></td></tr>
+          <tr><td>M-A1</td><td><span class="zh">OEM 付費意願未驗證</span><span class="en">OEM willingness to pay unverified</span></td><td>3</td><td>5</td><td><span class="tag red">15</span></td></tr>
+          <tr><td>T-A1</td><td><span class="zh">PHI 分類器 HIPAA 違規</span><span class="en">PHI classifier HIPAA violation</span></td><td>3</td><td>5</td><td><span class="tag red">15</span></td></tr>
+          <tr><td>F-A1</td><td><span class="zh">種子資金不足</span><span class="en">Seed funding insufficient</span></td><td>3</td><td>5</td><td><span class="tag red">15</span></td></tr>
+          <tr><td>C-A1</td><td><span class="zh">Hyro/Aisera 推出邊緣版</span><span class="en">Hyro/Aisera edge version launch</span></td><td>3</td><td>5</td><td><span class="tag red">15</span></td></tr>
+        </table>
+        <div class="callout" style="margin-top:12px;">
+          <strong><span class="zh">風險本質：執行風險</span><span class="en">Risk Nature: Execution Risks</span></strong>
+          <span class="zh">PHI 分類器能過嗎？HIS 能如期整合嗎？OEM 願意付費嗎？這些問題都能透過早期驗證在投入大量資源前獲得解答。</span><span class="en">Can the PHI classifier pass? Can HIS integrate on time? Will OEMs pay? These are answerable through early validation before committing major resources.</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="zh">案例 B：HomeEdge -- 前 5 大風險</span><span class="en">Case B: HomeEdge -- Top 5 Risks</span></h3>
+        <table>
+          <tr><th>#</th><th><span class="zh">風險</span><span class="en">Risk</span></th><th><span class="zh">機率</span><span class="en">P</span></th><th><span class="zh">影響</span><span class="en">I</span></th><th><span class="zh">分數</span><span class="en">Score</span></th></tr>
+          <tr><td>M-B1</td><td><span class="zh">Google TV 免費替代品壟斷</span><span class="en">Google TV free alternative dominance</span></td><td>5</td><td>5</td><td><span class="tag red">25</span></td></tr>
+          <tr><td>M-B2</td><td><span class="zh">SAM $462K 難以為繼</span><span class="en">SAM $462K unsustainable</span></td><td>5</td><td>5</td><td><span class="tag red">25</span></td></tr>
+          <tr><td>F-B1</td><td><span class="zh">3 年營收 $220K vs 成本 $2.16M</span><span class="en">3-yr revenue $220K vs $2.16M cost</span></td><td>5</td><td>5</td><td><span class="tag red">25</span></td></tr>
+          <tr><td>M-B3</td><td><span class="zh">OEM 不願為 AI SDK 付費</span><span class="en">OEM unwilling to pay for AI SDK</span></td><td>4</td><td>5</td><td><span class="tag red">20</span></td></tr>
+          <tr><td>C-B1</td><td><span class="zh">Google TV Gemini 台灣在地化</span><span class="en">Google TV Gemini Taiwan localization</span></td><td>4</td><td>5</td><td><span class="tag red">20</span></td></tr>
+        </table>
+        <div class="callout danger" style="margin-top:12px;">
+          <strong><span class="zh">風險本質：結構性風險</span><span class="en">Risk Nature: Structural Risks</span></strong>
+          <span class="zh">這些風險不會因為執行更好而改善。即便產品做到完美，也無法克服 Google TV 的免費替代方案或 $462K 的 SAM 天花板。</span><span class="en">These do not improve with better execution. Even a perfect product cannot overcome Google TV's free alternative or a $462K SAM ceiling.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pre-Mortem -->
+    <div class="card">
+      <h3><span class="zh">事前驗屍：最可能的失敗模式</span><span class="en">Pre-Mortem: Most Likely Failure Modes</span></h3>
+      <div class="grid-2">
+        <div>
+          <h4><span class="zh">MedEdge 失敗 #1：HIS 整合泥沼</span><span class="en">MedEdge Failure #1: HIS Integration Swamp</span></h4>
+          <p style="font-size:13px; margin-bottom:8px;"><span class="zh">台灣 HIS 系統比預期封閉。每套 HIS 整合時間從 6-10 週延長至 16-22 週。SDK Beta 無法在 M18 前交付 POC。</span><span class="en">Taiwan HIS systems more closed than expected. Integration extends from 6-10 weeks to 16-22 weeks per HIS. SDK beta not delivered to POC by Month 18.</span></p>
+          <div style="font-size:13px; color: var(--go-green);"><strong><span class="zh">預防：</span><span class="en">Prevention: </span></strong><span class="zh">M1 與 3 家 HIS 廠商建立 MOU。MVP 僅支援 1 套 HIS。若 M8 前無合作 -> 重新評估 HIS Bridge 必要性。</span><span class="en">M1 establish MOU with 3 HIS vendors. MVP limit to 1 HIS. If no cooperation by M8, re-evaluate HIS Bridge necessity.</span></div>
+        </div>
+        <div>
+          <h4><span class="zh">HomeEdge 失敗 #1：Google TV 在地化</span><span class="en">HomeEdge Failure #1: Google TV Localization</span></h4>
+          <p style="font-size:13px; margin-bottom:8px;"><span class="zh">2027 Q3，Google 推出「台灣合作夥伴計畫」。所有感興趣的 OEM 轉向。差異化窗口關閉。</span><span class="en">2027 Q3, Google launches "Taiwan Partner Program" for Google TV. All interested OEMs switch. Differentiation window closes.</span></p>
+          <div style="font-size:13px; color: var(--hold-amber);"><strong><span class="zh">預防：</span><span class="en">Prevention: </span></strong><span class="zh">HOLD 狀態已考量此風險。若 Google 宣布台灣計畫 -> 立即 KILL。</span><span class="en">HOLD status already accounts for this. If Google announces Taiwan plan -> KILL immediately.</span></div>
+        </div>
+      </div>
+      <p style="font-size:12px; color:var(--text-light); margin-top:8px;"><span class="zh">資料來源：風險評估、事前驗屍反轉分析</span><span class="en">Source: Risk Assessment, Pre-Mortem Inversion</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- Next Steps -->
+<section id="next-steps">
+  <div class="container">
+    <h2 class="section-title"><span class="zh">下一步</span><span class="en">What's Next</span></h2>
+    <div class="section-subtitle"><span class="zh">創辦人即刻行動項目</span><span class="en">Immediate Action Items for the Founder</span></div>
+
+    <div class="card">
+      <h3><span class="zh">優先行動（前 90 天）</span><span class="en">Priority Actions (First 90 Days)</span></h3>
+      <table>
+        <tr><th>#</th><th><span class="zh">行動項目</span><span class="en">Action</span></th><th><span class="zh">負責人</span><span class="en">Owner</span></th><th><span class="zh">期限</span><span class="en">Deadline</span></th><th><span class="zh">成功標準</span><span class="en">Success Criteria</span></th></tr>
+        <tr>
+          <td>1</td>
+          <td><strong><span class="zh">OEM 驗證訪談</span><span class="en">OEM Validation Interviews</span></strong><br><span style="font-size:12px; color:var(--text-light);"><span class="zh">5 場結構化訪談：AI 採購計畫、邊緣 vs 雲端偏好、可接受定價、隱私權重</span><span class="en">5 structured interviews: AI procurement plans, edge vs cloud preference, acceptable pricing, privacy weight</span></span></td>
+          <td><span class="zh">創辦人</span><span class="en">Founder</span></td>
+          <td>M6</td>
+          <td><span class="zh">3/5 願付 $30K+（書面紀錄）</span><span class="en">3/5 willing $30K+ (written record)</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong><span class="zh">技術 Spike</span><span class="en">Technical Spike</span></strong><br><span style="font-size:12px; color:var(--text-light);"><span class="zh">Qwen 0.8B (Q4_K_M) + Whisper INT8 在 MediaTek Genio 420 上，即時語音->文字->回應</span><span class="en">Qwen 0.8B (Q4_K_M) + Whisper INT8 on MediaTek Genio 420, real-time voice->text->response</span></span></td>
+          <td><span class="zh">工程主管</span><span class="en">Engineering Lead</span></td>
+          <td>M3</td>
+          <td><span class="zh">>5 tok/s，端到端 <3s 延遲</span><span class="en">>5 tok/s, end-to-end <3s latency</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><strong><span class="zh">HIPAA 合規啟動</span><span class="en">HIPAA Compliance Kickoff</span></strong><br><span style="font-size:12px; color:var(--text-light);"><span class="zh">聘請 HIPAA 顧問 + TFDA 法規顧問；啟動風險評估</span><span class="en">Hire HIPAA consultant + TFDA regulatory advisor; begin risk assessment</span></span></td>
+          <td><span class="zh">創辦人</span><span class="en">Founder</span></td>
+          <td>M2</td>
+          <td><span class="zh">顧問就位，風險評估啟動</span><span class="en">Consultants engaged, risk assessment initiated</span></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><strong><span class="zh">核心團隊組建</span><span class="en">Core Team Assembly</span></strong><br><span style="font-size:12px; color:var(--text-light);"><span class="zh">4 名核心工程師：嵌入式 AI、NLP、後端、醫療 IT 整合。75 百分位薪資 + 0.5-1% 股權</span><span class="en">4 core engineers: embedded AI, NLP, backend, medical IT integration. 75th percentile salary + 0.5-1% equity</span></span></td>
+          <td><span class="zh">創辦人</span><span class="en">Founder</span></td>
+          <td>M2</td>
+          <td><span class="zh">4 名工程師到位</span><span class="en">4 engineers onboarded</span></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><strong><span class="zh">HIS 夥伴關係</span><span class="en">HIS Partnership</span></strong><br><span style="font-size:12px; color:var(--text-light);"><span class="zh">聯繫 3 家台灣 HIS 廠商洽談技術合作 MOU（以 API 文件交換轉介通路）</span><span class="en">Contact 3 Taiwan HIS vendors for technical cooperation MOU (API docs in exchange for referral channel)</span></span></td>
+          <td><span class="zh">創辦人</span><span class="en">Founder</span></td>
+          <td>M3</td>
+          <td><span class="zh">1+ 份 MOU 簽署</span><span class="en">1+ MOU signed</span></td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><strong><span class="zh">種子輪募資</span><span class="en">Seed Fundraising</span></strong><br><span style="font-size:12px; color:var(--text-light);"><span class="zh">目標 $2.5M，台灣 + 海外 VC 共投。Pitch：HIPAA 2026 時機 + 邊緣 AI 拐點 + 18 個月競爭窗口</span><span class="en">Target $2.5M from TW + overseas VC co-investment. Pitch: HIPAA 2026 timing + edge AI inflection + 18-month competitive window</span></span></td>
+          <td><span class="zh">創辦人</span><span class="en">Founder</span></td>
+          <td>M1-M3</td>
+          <td><span class="zh">$2.5M 到位</span><span class="en">$2.5M committed</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">決策行事曆</span><span class="en">Decision Calendar</span></h3>
+      <div class="grid-3">
+        <div class="metric-box">
+          <div class="value" style="font-size:22px;">M3</div>
+          <div class="label"><span class="zh">技術 Spike GO/KILL</span><span class="en">Tech Spike GO/KILL</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="value" style="font-size:22px;">M6</div>
+          <div class="label"><span class="zh">OEM 驗證 GO/KILL</span><span class="en">OEM Validation GO/KILL</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="value" style="font-size:22px;">M8</div>
+          <div class="label"><span class="zh">TFDA 預審</span><span class="en">TFDA Pre-Submission</span></div>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="metric-box">
+          <div class="value" style="font-size:22px;">M14</div>
+          <div class="label"><span class="zh">SDK Beta 交付 POC</span><span class="en">SDK Beta to POC</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="value" style="font-size:22px;">M18-20</div>
+          <div class="label"><span class="zh">第一階段關卡決策</span><span class="en">Phase 1 Gate Decision</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="value" style="font-size:22px;">M24</div>
+          <div class="label"><span class="zh">HomeEdge GO/KILL</span><span class="en">HomeEdge GO/KILL</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Appendix -->
+<section style="background: var(--bg-white);">
+  <div class="container">
+    <h2 class="section-title"><span class="zh">附錄</span><span class="en">Appendix</span></h2>
+    <div class="section-subtitle"><span class="zh">資料來源與分析方法</span><span class="en">Data Sources & Methodology</span></div>
+
+    <div class="card">
+      <h3><span class="zh">各專家交付物</span><span class="en">Specialist Deliverables</span></h3>
+      <table>
+        <tr><th><span class="zh">交付物</span><span class="en">Deliverable</span></th><th><span class="zh">負責專家</span><span class="en">Specialist</span></th><th><span class="zh">核心貢獻</span><span class="en">Key Contribution</span></th></tr>
+        <tr><td><span class="zh">產品定義書（醫療）</span><span class="en">Product Definition (Healthcare)</span></td><td><span class="zh">產品策略師</span><span class="en">Product Strategist</span></td><td><span class="zh">DVF 評分、精實畫布、PR/FAQ、價值主張、「不做什麼」</span><span class="en">DVF scores, Lean Canvas, PR/FAQ, value proposition, "What This Is NOT"</span></td></tr>
+        <tr><td><span class="zh">產品定義書（電視）</span><span class="en">Product Definition (TV)</span></td><td><span class="zh">產品策略師</span><span class="en">Product Strategist</span></td><td><span class="zh">DVF 評分、精實畫布、PR/FAQ、大廠競爭框架</span><span class="en">DVF scores, Lean Canvas, PR/FAQ, Big Tech competitive framing</span></td></tr>
+        <tr><td><span class="zh">市場分析</span><span class="en">Market Analysis</span></td><td><span class="zh">市場分析師</span><span class="en">Market Analyst</span></td><td><span class="zh">TAM/SAM/SOM、波特五力、PMF 評估、10 倍測試、偏執掃描</span><span class="en">TAM/SAM/SOM, Porter's Five Forces, PMF estimation, 10x Test, Paranoid Scanning</span></td></tr>
+        <tr><td><span class="zh">UX 分析</span><span class="en">UX Analysis</span></td><td><span class="zh">UX 策略師</span><span class="en">UX Strategist</span></td><td><span class="zh">7 維 UX 評分、JTBD 深入分析、使用者旅程、互動限制</span><span class="en">7-dimension UX scores, JTBD deep-dive, user journey maps, interaction constraints</span></td></tr>
+        <tr><td><span class="zh">技術可行性</span><span class="en">Technical Feasibility</span></td><td><span class="zh">技術架構師</span><span class="en">Technical Architect</span></td><td><span class="zh">TRL 評估、架構選項、技術棧、工時估算、硬體相容性</span><span class="en">TRL assessment, architecture options, tech stack, effort estimation, hardware compatibility</span></td></tr>
+        <tr><td><span class="zh">財務模型</span><span class="en">Financial Model</span></td><td><span class="zh">財務分析師</span><span class="en">Financial Analyst</span></td><td><span class="zh">三情境預測、單位經濟、損平、現金流、資金需求</span><span class="en">3-scenario projections, unit economics, break-even, cash flow, funding requirements</span></td></tr>
+        <tr><td><span class="zh">營運計畫</span><span class="en">Operations Plan</span></td><td><span class="zh">營運規劃師</span><span class="en">Operations Planner</span></td><td><span class="zh">PESTLE 分析、法規路線圖、團隊架構、成本拆解</span><span class="en">PESTLE analysis, regulatory roadmap, team structure, cost breakdown</span></td></tr>
+        <tr><td><span class="zh">GTM 計畫</span><span class="en">Go-to-Market Plan</span></td><td><span class="zh">行銷策略師</span><span class="en">Marketing Strategist</span></td><td><span class="zh">定位（Dunford 框架）、通路策略、18 月行事曆、CAC 模型</span><span class="en">Positioning (Dunford framework), channel strategy, 18-month calendar, CAC modeling</span></td></tr>
+        <tr><td><span class="zh">未來路線圖</span><span class="en">Future Roadmap</span></td><td><span class="zh">產品策略師</span><span class="en">Product Strategist</span></td><td><span class="zh">三階段時程、GO/KILL 準則、HomeEdge HOLD 條件</span><span class="en">3-phase timeline, Go/No-Go criteria, HomeEdge HOLD conditions</span></td></tr>
+        <tr><td><span class="zh">風險評估</span><span class="en">Risk Assessment</span></td><td><span class="zh">風險分析師</span><span class="en">Risk Analyst</span></td><td><span class="zh">跨維度風險矩陣、事前驗屍、對抗式建模、加權裁定</span><span class="en">Cross-dimensional risk matrix, pre-mortem, adversarial modeling, weighted verdicts</span></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">主要外部資料來源</span><span class="en">Key External Sources</span></h3>
+      <table>
+        <tr><th><span class="zh">類別</span><span class="en">Category</span></th><th><span class="zh">來源</span><span class="en">Source</span></th><th><span class="zh">數據</span><span class="en">Data Point</span></th></tr>
+        <tr><td><span class="zh">市場規模</span><span class="en">Market Size</span></td><td>Mordor Intelligence, 2026-04-05</td><td><span class="zh">醫療數位助理 TAM：$3.07B（2026）</span><span class="en">Healthcare digital assistant TAM: $3.07B (2026)</span></td></tr>
+        <tr><td><span class="zh">市場規模</span><span class="en">Market Size</span></td><td>Fact.MR, 2026-04-05</td><td><span class="zh">智慧電視市場：$278B（2026），CAGR 11.8%</span><span class="en">Smart TV market: $278B (2026), CAGR 11.8%</span></td></tr>
+        <tr><td><span class="zh">法規</span><span class="en">Regulatory</span></td><td>Medcurity, 2026-04-05</td><td><span class="zh">HIPAA 2026 強制加密；合規成本 $50-100K</span><span class="en">HIPAA 2026 mandatory encryption; compliance cost $50-100K</span></td></tr>
+        <tr><td><span class="zh">法規</span><span class="en">Regulatory</span></td><td>CISEMA, 2026-04-05</td><td><span class="zh">TFDA AI 醫療器材指引（2025.08.14）</span><span class="en">TFDA AI medical device guidelines (2025.08.14)</span></td></tr>
+        <tr><td><span class="zh">技術</span><span class="en">Technical</span></td><td>SiliconFlow, 2026-04-05</td><td><span class="zh">量化 4-7B 模型達雲端 90-95% 準確度</span><span class="en">Quantized 4-7B models achieve 90-95% of cloud accuracy</span></td></tr>
+        <tr><td><span class="zh">技術</span><span class="en">Technical</span></td><td>CNX Software, 2026-04-05</td><td>MediaTek Genio Pro 5100: 50 TOPS NPU</td></tr>
+        <tr><td><span class="zh">財務</span><span class="en">Financial</span></td><td>CloudIDR, 2026-04-05</td><td><span class="zh">LLM API 定價：DeepSeek $0.14/MTok, GPT-4.1 Nano $0.10/MTok</span><span class="en">LLM API pricing: DeepSeek $0.14/MTok, GPT-4.1 Nano $0.10/MTok</span></td></tr>
+        <tr><td><span class="zh">財務</span><span class="en">Financial</span></td><td>SaaS Hero, 2026-04-05</td><td><span class="zh">LTV:CAC 基準：3:1 最低，5:1+ 優秀</span><span class="en">LTV:CAC benchmark: 3:1 minimum, 5:1+ excellent</span></td></tr>
+        <tr><td><span class="zh">競爭</span><span class="en">Competitive</span></td><td>Hyro.ai, 2026-04-05</td><td><span class="zh">累計融資 $95M，50+ 醫療系統，3000 萬病患</span><span class="en">$95M cumulative funding, 50+ health systems, 30M patients</span></td></tr>
+        <tr><td><span class="zh">競爭</span><span class="en">Competitive</span></td><td>Market.us, 2026-04-05</td><td><span class="zh">55% 新智慧電視內建生成式 AI</span><span class="en">55% new smart TVs integrate generative AI</span></td></tr>
+        <tr><td><span class="zh">社會</span><span class="en">Social</span></td><td>Focus Taiwan, 2026-01-09</td><td><span class="zh">台灣 65+ 人口 >20.06%（超高齡社會）</span><span class="en">Taiwan 65+ population >20.06% (super-aged society)</span></td></tr>
+        <tr><td><span class="zh">營運</span><span class="en">Operations</span></td><td>Second Talent, 2026-04-05</td><td><span class="zh">全球 AI 人才短缺統計</span><span class="en">Global AI talent shortage statistics</span></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">分析方法</span><span class="en">Methodology</span></h3>
+      <ul style="margin-left:20px; font-size:14px; line-height:2;">
+        <li><strong><span class="zh">市場定量：</span><span class="en">Market Sizing: </span></strong><span class="zh">雙軌法（由上而下 + 由下而上）交叉驗證。採用由下而上數值，更準確反映 SDK 細分市場。</span><span class="en">Dual methodology (Top-Down + Bottom-Up) with cross-validation. Bottom-Up values adopted as more accurate for SDK-specific market.</span></li>
+        <li><strong><span class="zh">競爭分析：</span><span class="en">Competitive Analysis: </span></strong><span class="zh">波特五力 + 護城河持久性評分（5 類護城河，各 3 分制）。</span><span class="en">Porter's Five Forces + Moat Sustainability Scoring (5 moat types, 3-point scale each).</span></li>
+        <li><strong><span class="zh">UX 評估：</span><span class="en">UX Assessment: </span></strong><span class="zh">7 維框架搭配實證評分。JTBD 分析含痛點分類。</span><span class="en">7-dimension framework with evidence-backed scoring. JTBD analysis with pain categorization.</span></li>
+        <li><strong><span class="zh">技術評估：</span><span class="en">Technical Assessment: </span></strong><span class="zh">各元件 TRL（技術成熟度）評分。評估三種架構選項。</span><span class="en">TRL (Technology Readiness Level) scoring per component. Three architecture options evaluated.</span></li>
+        <li><strong><span class="zh">財務模型：</span><span class="en">Financial Model: </span></strong><span class="zh">三套獨立情境（非敏感度分析）。含 LTV/CAC 的單位經濟模型。</span><span class="en">Three independent scenarios (not sensitivity analysis). Unit economics with LTV/CAC calculation.</span></li>
+        <li><strong><span class="zh">風險評估：</span><span class="en">Risk Assessment: </span></strong><span class="zh">5x5 機率-影響矩陣。5 維加權可行性裁定。事前驗屍反轉與對抗式威脅建模。</span><span class="en">5x5 Probability-Impact matrix. Weighted feasibility verdict across 5 dimensions. Pre-mortem inversion and adversarial threat modeling.</span></li>
+        <li><strong><span class="zh">所有量化數據</span><span class="en">All quantitative claims</span></strong><span class="zh">均引用含檢索日期的網路來源，符合 P-Team 網路搜尋規範。</span><span class="en"> cite web-sourced references with retrieval dates per P-Team Web Search Mandate.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p><span class="zh">P-Team 產品可行性報告 | 產出日期 2026-04-05</span><span class="en">P-Team Product Feasibility Report | Generated 2026-04-05</span></p>
+    <p style="margin-top:4px;"><span class="zh">綜合 9 份專家分析，由 Report Synthesizer 統整</span><span class="en">9 specialist analyses synthesized by Report Synthesizer</span></p>
+    <p style="margin-top:8px; font-size:11px;"><span class="zh">所有資料來源均附檢索日期。內部估算已明確標示。</span><span class="en">All data sources verified with retrieval dates. Internal estimates explicitly marked.</span></p>
+  </div>
+</footer>
+
+<script>
+function setLang(lang) {
+  document.documentElement.setAttribute('data-lang', lang);
+  // SVG tspan does not reliably support CSS display:none.
+  // Toggle via the SVG-native display attribute instead.
+  var hide = lang === 'zh' ? 'en' : 'zh';
+  var show = lang;
+  var tspans = document.querySelectorAll('tspan.zh, tspan.en');
+  for (var i = 0; i < tspans.length; i++) {
+    if (tspans[i].classList.contains(hide)) {
+      tspans[i].setAttribute('display', 'none');
+    } else {
+      tspans[i].removeAttribute('display');
+    }
+  }
+}
+function toggleLang() {
+  var current = document.documentElement.getAttribute('data-lang');
+  setLang(current === 'zh' ? 'en' : 'zh');
+}
+// Apply default language on load
+document.addEventListener('DOMContentLoaded', function() { setLang('zh'); });
+</script>
+
+</body>
+</html>
